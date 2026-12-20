@@ -162,6 +162,8 @@ label small, .hint { font-weight: 400; color: var(--ink2); font-size: 13px; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .check { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; }
 .check input { flex: none; width: 20px; min-height: 20px; height: 20px; accent-color: var(--brand); }
+.extra { display: grid; gap: 10px; }
+.extra[hidden] { display: none; }
 .main { min-height: 48px; padding: 10px 20px; border-radius: 14px; background: var(--brand); color: #fff; font-weight: 600; }
 .main:disabled { opacity: .6; }
 .plain { min-height: 48px; padding: 10px 16px; border-radius: 14px; background: var(--wash); color: var(--text-brand); font-weight: 600; }
@@ -272,7 +274,12 @@ const CATS = {
   "sức khỏe": ["💊", "#dc4546"], "học tập": ["📚", "#6a4ce2"], "giải trí": ["🎬", "#2f9a3f"], "gia đình": ["👨‍👩‍👧", "#a0603a"], "quà tặng": ["🎁", "#b04bc4"],
   "lương": ["💰", "#0a8a50"], "kinh doanh": ["💼", "#0a8a50"],
 };
-const cat = (n) => CATS[n] || ["📌", "#7d9396"];
+// Danh mục tự thêm: màu theo id nên không đổi khi thêm bớt danh mục khác.
+const MORE = ["#0f93ab", "#8a8f1c", "#5468d4", "#b8562b", "#c23f78", "#4c8a73"];
+const cat = (n) => {
+  const c = data?.custom?.find((e) => e.name === n);
+  return CATS[n] || (c ? [c.icon || "📌", MORE[c.id % MORE.length]] : ["📌", "#7d9396"]);
+};
 const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : "";
 const TZ = "Asia/Ho_Chi_Minh";
 const vnd = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
@@ -545,7 +552,7 @@ const pages = {
         off += len;
         return a;
       });
-      donut = card("Chi theo danh mục", null,
+      donut = card("Chi theo danh mục", h("button", { class: "link", onclick: () => catSheet() }, "Danh mục"),
         h("div", { class: "donut" }, h("svg", { viewBox: "0 0 176 176", "aria-hidden": "true" }, arcs), h("div", {}, "Tổng chi", h("b", {}, vnd(m.out)))),
         m.cats.map((c) => h("div", { class: "cat" }, h("span", { class: "chip", style: { "--c": cat(c.name)[1] }, "aria-hidden": "true" }, cat(c.name)[0]),
           h("span", { class: "body name" }, cap(c.name)), h("div", {}, h("div", { class: "num" }, vnd(c.total)), h("div", { class: "pct" }, Math.round(c.total / m.out * 100) + "%")))));
@@ -644,6 +651,17 @@ const field = (label, input, hint) => h("label", {}, label, input, hint);
 const choose = (list, cur, more) => h("select", more, list.map(([v, t]) => h("option", { value: v, selected: String(v) === String(cur) }, t)));
 const bad = (msg) => { throw Object.assign(new Error(msg), { known: true }); };
 
+// Hàng nút chọn biểu tượng cho danh mục tự thêm.
+function iconPick(cur) {
+  const list = ["🏫", "✏️", "🖨️", "🧰", "💻", "🐶", "👶", "⚽", "✈️", "💄", "🌱", "🙏", "📌"];
+  if (cur && !list.includes(cur)) list.unshift(cur);
+  const p = { value: cur || list[0], el: h("div", { class: "pick", role: "group", "aria-label": "Biểu tượng" }) };
+  const draw = () => p.el.replaceChildren(...list.map((e) => h("button", { type: "button", "aria-label": "Biểu tượng " + e, "aria-pressed": String(e === p.value), onclick: () => { p.value = e; draw(); } }, e)));
+  draw();
+  return p;
+}
+const catName = (value) => h("input", { maxlength: 30, value: value || "", placeholder: "dạy học", autocomplete: "off" });
+
 const forms = {
   item(i) {
     const when = i && (i.due_at || i.at), old = when ? local(when) : "";
@@ -687,19 +705,24 @@ const forms = {
     const hint = h("small", {});
     const amount = h("input", { value: x ? new Intl.NumberFormat("vi-VN").format(x.amount) : "", placeholder: "35k, 1tr2, 250000", autocomplete: "off", oninput: () => read() });
     const read = () => { const n = parseMoney(amount.value); hint.textContent = n ? "= " + vnd(n) : amount.value ? "Chưa đọc được số tiền" : ""; };
-    const group = choose([...Object.keys(CATS), "khác"].map((c) => [c, cat(c)[0] + " " + cap(c)]), x?.category || "ăn uống");
+    const fresh = catName(), pic = iconPick();
+    const extra = h("div", { class: "extra", hidden: true }, field("Tên danh mục mới", fresh), pic.el);
+    const group = choose([...[...Object.keys(CATS), ...(data.custom || []).map((c) => c.name), "khác"].map((c) => [c, cat(c)[0] + " " + cap(c)]), ["+", "＋ Danh mục mới…"]], x?.category || "ăn uống",
+      { onchange: () => { extra.hidden = group.value !== "+"; if (!extra.hidden) fresh.focus(); } });
     const way = h("div", { class: "pick" });
-    const draw = () => way.replaceChildren(...[["out", "Tiền ra"], ["in", "Tiền vào"]].map(([v, t]) => h("button", { type: "button", "aria-pressed": String(dir === v), onclick: () => { dir = v; if (!x) group.value = v === "in" ? "lương" : "ăn uống"; draw(); } }, t)));
+    const draw = () => way.replaceChildren(...[["out", "Tiền ra"], ["in", "Tiền vào"]].map(([v, t]) => h("button", { type: "button", "aria-pressed": String(dir === v), onclick: () => { dir = v; if (!x && group.value !== "+") group.value = v === "in" ? "lương" : "ăn uống"; draw(); } }, t)));
     const note = h("input", { value: x?.note || "", maxlength: 300, placeholder: "Ăn sáng" }), date = h("input", { type: "date", value: x?.day || data.today });
     draw();
     read();
     return {
-      body: [way, field("Số tiền", amount, hint), h("div", { class: "two" }, field("Danh mục", group), field("Ngày", date)), field("Ghi chú", note)],
+      body: [way, field("Số tiền", amount, hint), h("div", { class: "two" }, field("Danh mục", group), field("Ngày", date)), extra, field("Ghi chú", note)],
       save() {
         const n = parseMoney(amount.value);
         if (!n) bad("Số tiền chưa đúng. Ví dụ: 35k, 1tr2 hoặc 250000.");
         if (!date.value) bad("Bạn chưa chọn ngày.");
-        return { act: "tx_save", value: { direction: dir, amount: n, category: group.value, note: note.value.trim(), date: date.value } };
+        const isNew = group.value === "+";
+        if (isNew && !fresh.value.trim()) bad("Bạn chưa nhập tên danh mục mới.");
+        return { act: "tx_save", value: { direction: dir, amount: n, ...(isNew ? { new_category: { name: fresh.value, icon: pic.value } } : { category: group.value }), note: note.value.trim(), date: date.value } };
       },
       del: "tx",
     };
@@ -784,11 +807,50 @@ function edit(type, row) {
   if (!row) form.querySelector("textarea, input")?.focus();
 }
 
+// Thêm, đổi tên, xóa danh mục tự thêm. Có c là đang sửa danh mục đó.
+function catSheet(c) {
+  const name = catName(c?.name), pic = iconPick(c?.icon), err = h("p", { class: "err", role: "alert" });
+  const ok = h("button", { class: "main", type: "submit" }, c ? "Lưu" : "Thêm danh mục");
+  const run = async (value) => {
+    err.textContent = "";
+    ok.disabled = true;
+    try {
+      await send("category", { value });
+      return catSheet();
+    } catch (e) {
+      if (!failed(e)) err.textContent = why(e);
+    }
+    ok.disabled = false;
+  };
+  const del = c && h("button", { class: "plain del", type: "button", onclick: () => {
+    if (del.dataset.sure) return run({ action: "remove", name: c.name });
+    del.dataset.sure = "1";
+    del.textContent = "Bấm lần nữa để xóa";
+  } }, "Xóa");
+  const form = h("form", { novalidate: true, onsubmit: (ev) => {
+    ev.preventDefault();
+    if (!name.value.trim()) return void (err.textContent = "Bạn chưa nhập tên danh mục.");
+    const to = name.value.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+    if (c && to !== c.name && (CATS[to] || to === "khác" || data.custom.some((e) => e.name === to))) return void (err.textContent = `Đã có danh mục “${to}”.`);
+    run(c ? { action: "update", name: c.name, new_name: name.value, icon: pic.value } : { action: "add", name: name.value, icon: pic.value });
+  } }, field(c ? "Tên danh mục" : "Danh mục mới", name), pic.el, c && h("span", { class: "hint" }, "Đổi tên thì các khoản cũ đổi theo. Xóa thì các khoản cũ chuyển sang “Khác”."),
+    err, h("div", { class: "foot" }, del, ok));
+  const mine = data.custom || [];
+  $("sheet").replaceChildren(sheetTop(c ? "Sửa danh mục" : "Danh mục thu chi"), h("div", { class: "stack" },
+    !c && (mine.length ? h("div", {}, mine.map((e) => h("div", { class: "row" }, h("button", { class: "open", onclick: () => catSheet(e) },
+      h("span", { class: "chip soft", style: { "--c": cat(e.name)[1] }, "aria-hidden": "true" }, cat(e.name)[0]), h("span", { class: "body name" }, cap(e.name)), h("span", { class: "link" }, "Sửa")))))
+      : empty("Bạn chưa tự thêm danh mục nào. Các danh mục có sẵn vẫn dùng bình thường.")),
+    form));
+  if (!$("sheet").open) $("sheet").showModal();
+  $("sheet").scrollTop = 0;
+}
+
 function account() {
   const url = `${location.origin}${location.pathname}?p=${ref}`;
   $("sheet").replaceChildren(sheetTop("Tài khoản"), h("div", { class: "stack" },
     inTelegram ? [empty("Bạn có thể mở trang này trên máy tính hay trình duyệt khác, đăng nhập bằng mã bot gửi."), h("button", { class: "main", onclick: () => app.openLink(url) }, "Mở bằng trình duyệt")]
       : [empty("Bạn đang đăng nhập trên trình duyệt này."), h("button", { class: "main", onclick: () => logout() }, "Đăng xuất")],
+    h("button", { class: "plain", onclick: () => catSheet() }, "Danh mục thu chi"),
     h("button", { class: "plain del", onclick: () => logout(true) }, "Đăng xuất mọi trình duyệt")));
   $("sheet").showModal();
 }
@@ -819,6 +881,7 @@ function demoData(action, x) {
     const it = (id, kind, content, at, more) => ({ id, kind, content, at, tag: null, status: "open", priority: "normal", repeat: "none", ...more });
     const wk = (s) => [...s].map((c, n) => ({ d: shift(n - 6), state: { d: "done", m: "miss", t: "todo", o: "off" }[c] }));
     sample = {
+      custom: [{ id: 1, name: "thú cưng", icon: "🐶" }],
       items: [
         it(1, "task", "Gửi hồ sơ cho kế toán", t(-2, "08:00"), { priority: "high" }), it(2, "event", "Đi ngân hàng", t(0, "08:00")),
         it(3, "reminder", "Đóng tiền mạng", t(0, "19:00"), { repeat: "monthly", tag: "hóa đơn" }), it(4, "task", "Mua quà sinh nhật", t(0, "17:30"), { status: "done" }),
@@ -866,6 +929,17 @@ function demoData(action, x) {
   };
   fill(month);
   const all = Object.values(months).flat();
+  const low = (s) => s.trim().toLowerCase(), has = (n) => CATS[n] || n === "khác" || sample.custom.some((c) => c.name === n);
+  const addCat = (c) => sample.custom.push({ id: ++demoId, name: low(c.name), icon: c.icon });
+  if (action === "category") {
+    const to = v.action === "remove" ? "khác" : low(v.new_name || v.name), c = sample.custom.find((e) => e.name === v.name);
+    if (v.action === "add") { if (has(to)) bad(`Đã có danh mục "${to}".`); addCat(v); }
+    else {
+      for (const e of all) if (e.category === v.name) e.category = to;
+      if (v.action === "remove") sample.custom = sample.custom.filter((e) => e !== c); else Object.assign(c, { name: to, icon: v.icon });
+    }
+  }
+  if (v.new_category) { v.category = low(v.new_category.name); if (!has(v.category)) addCat(v.new_category); }
   if (action === "tx_save") {
     const to = v.date.slice(0, 7), w = { direction: v.direction, amount: v.amount, category: v.category, note: v.note, day: v.date };
     fill(to);
@@ -883,7 +957,7 @@ function demoData(action, x) {
   const txs = months[month].filter((e) => !e.off).sort((a, b) => a.day === b.day ? b.id - a.id : b.day < a.day ? -1 : 1);
   const out = txs.filter((e) => e.direction === "out"), sum = (l) => l.reduce((s, e) => s + e.amount, 0);
   const by = (k) => [...new Set(out.map((e) => e[k]))].map((v) => ({ v, l: out.filter((e) => e[k] === v) }));
-  return { today,
+  return { today, custom: [...sample.custom],
     items: live.filter((i) => i.kind !== "note").sort((a, b) => new Date(a.at || "9999") - new Date(b.at || "9999")),
     notes: live.filter((i) => i.kind === "note").sort((a, b) => (b.priority === "high") - (a.priority === "high") || new Date(b.created_at) - new Date(a.created_at)),
     habits: sample.habits.filter((s) => s.active !== false), stopped: sample.habits.filter((s) => s.active === false), money: {
