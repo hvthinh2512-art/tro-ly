@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; connect-src https://*.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Trợ lý cá nhân</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --card: #ffffff; --ink: #191919; --ink2: #666666; --line: #e7e7e7; --axis: #c2c2c2;
+  --series: #257de0; --wash: #e9f2fd; --good: #006c10; --bad: #b92c2d;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --card: #191919; --ink: #efefef; --ink2: #9c9c9c; --line: #303030; --axis: #474747;
+  --series: #338ced; --wash: #17293d; --good: #53c556; --bad: #f08a8a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 20px 16px calc(96px + env(safe-area-inset-bottom)); }
+h1 { font-size: 24px; line-height: 1.2; margin: 0 0 20px; text-wrap: balance; }
+h2 { font-size: 16px; margin: 28px 0 8px; }
+h2 small { font-weight: 400; color: var(--ink2); font-size: 14px; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; }
+.list { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.row { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 12px 14px; min-height: 48px; }
+.row + .row, .row + .day, .day + .row { border-top: 1px solid var(--line); }
+.row .body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row .sub { color: var(--ink2); font-size: 14px; }
+.row .sub.late { color: var(--bad); }
+.row.done .name { text-decoration: line-through; color: var(--ink2); }
+.tick { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--axis); display: grid; place-items: center; }
+.tick.on { background: var(--series); border-color: var(--series); }
+.tick.on::after { content: ""; width: 9px; height: 5px; border: solid #fff; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.tick.none { border-color: transparent; }
+.amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amt.in { color: var(--good); }
+.empty { color: var(--ink2); padding: 14px; }
+.day { display: flex; justify-content: space-between; padding: 10px 14px 6px; color: var(--ink2); font-size: 14px; }
+.figures { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 8px; }
+.figures div span { display: block; color: var(--ink2); font-size: 14px; }
+.figures div b { font-size: 22px; font-weight: 600; }
+.figures .main b { font-size: 32px; line-height: 1.2; }
+.month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.month h1 { margin: 0; }
+.month button { width: 44px; height: 44px; border-radius: 50%; font-size: 22px; }
+.month button:disabled { opacity: .3; cursor: default; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.bar { padding: 6px 0; }
+.bar .top { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+.bar .fill { height: 10px; border-radius: 0 4px 4px 0; background: var(--series); margin-top: 4px; min-width: 2px; }
+.cols { position: relative; height: 120px; display: flex; gap: 2px; align-items: stretch; border-bottom: 1px solid var(--axis); }
+.cols button { flex: 1; min-width: 0; padding: 0; display: flex; align-items: flex-end; border-radius: 4px 4px 0 0; }
+.cols i { display: block; width: 100%; max-width: 24px; margin: 0 auto; background: var(--series); border-radius: 4px 4px 0 0; }
+.cols button:hover, .cols button.sel { background: var(--wash); }
+.ticks { display: flex; justify-content: space-between; color: var(--ink2); font-size: 13px; margin-top: 4px; }
+.read { min-height: 22px; margin-bottom: 8px; font-size: 15px; }
+.read span { color: var(--ink2); }
+.habit { padding: 4px 14px 14px 48px; display: flex; gap: 6px; }
+.habit div { flex: 1; max-width: 44px; text-align: center; font-size: 12px; color: var(--ink2); }
+.habit i { display: grid; place-items: center; height: 24px; border-radius: 6px; margin-bottom: 2px; border: 1px solid var(--axis); font-style: normal; font-size: 13px; }
+.habit i.done { background: var(--series); border-color: var(--series); color: #fff; }
+.habit i.off, .habit i.none { border-color: transparent; }
+.hb + .hb { border-top: 1px solid var(--line); }
+nav { position: fixed; inset: auto 0 0; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav div { max-width: 640px; margin: 0 auto; display: flex; }
+nav button { flex: 1; padding: 14px 4px; font-size: 15px; color: var(--ink2); border-top: 2px solid transparent; margin-top: -1px; }
+nav button[aria-current] { color: var(--ink); font-weight: 600; border-top-color: var(--series); }
+.note { text-align: center; color: var(--ink2); padding: 30vh 24px 0; }
+.note button { margin-top: 12px; padding: 10px 18px; border-radius: 10px; background: var(--series); color: #fff; }
+.sample { background: var(--wash); border-radius: 10px; padding: 8px 14px; margin-bottom: 16px; font-size: 14px; }
+#toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: 90vw; background: var(--ink); color: var(--page); padding: 10px 16px; border-radius: 10px; font-size: 15px; }
+#toast:empty { display: none; }
+main.busy .tick { opacity: .5; }
+</style>
+</head>
+<body>
+<main id="main"><p class="note">Đang tải…</p></main>
+<nav id="nav" hidden><div></div></nav>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const app = window.Telegram?.WebApp;
+const query = new URLSearchParams(location.search);
+const demo = query.has("demo");
+const ref = query.get("p") || "";
+const $ = (id) => document.getElementById(id);
+const TABS = [["today", "Hôm nay"], ["tasks", "Việc"], ["money", "Thu chi"], ["habits", "Thói quen"]];
+const before = new Map();
+let data = null, tab = "today", busy = false, selDay = null;
+
+// Dựng phần tử bằng textContent, không bao giờ chèn HTML từ dữ liệu.
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === false || v == null) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "style") Object.assign(e.style, v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  e.append(...kids.flat(3).filter((x) => x != null && x !== false));
+  return e;
+}
+
+const TZ = "Asia/Ho_Chi_Minh";
+const vnd = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
+const dayOf = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
+const hour = (iso) => new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+const dayName = (d, long) => new Intl.DateTimeFormat("vi-VN", { timeZone: "UTC", weekday: long ? "long" : "short", day: "numeric", month: "numeric" }).format(new Date(d));
+const addMonth = (m, n) => { const d = new Date(m + "-01"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
+const REPEAT = { daily: "lặp hằng ngày", weekly: "lặp hằng tuần", monthly: "lặp hằng tháng", yearly: "lặp hằng năm" };
+
+let toastTimer;
+function toast(msg) {
+  $("toast").textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 3500);
+}
+
+async function call(action, extra) {
+  if (busy) return;
+  busy = true;
+  $("main").classList.add("busy");
+  try {
+    if (demo) data = demoData(action, extra || {});
+    else {
+      const r = await fetch(`https://${ref}.supabase.co/functions/v1/bot`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-init-data": app.initData },
+        body: JSON.stringify({ action, month: data?.money.month, ...extra }),
+      });
+      if (r.status === 403) return stop("Phiên mở trang đã hết hạn hoặc bạn không phải chủ trợ lý này. Đóng trang rồi mở lại từ Telegram nhé.");
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      data = await r.json();
+    }
+    render();
+  } catch (e) {
+    console.error(e);
+    if (data) toast("Chưa lưu được. Kiểm tra mạng rồi thử lại nhé.");
+    else stop("Không tải được dữ liệu. Kiểm tra mạng rồi thử lại nhé.", true);
+  } finally {
+    busy = false;
+    $("main").classList.remove("busy");
+  }
+}
+
+function stop(msg, retry) {
+  $("nav").hidden = true;
+  $("main").replaceChildren(h("div", { class: "note" }, msg, retry && h("br"), retry && h("button", { onclick: () => call("load") }, "Thử lại")));
+}
+
+// ---------- Các mảnh dùng chung ----------
+function itemRow(i, showDay) {
+  const done = i.status === "done", repeat = i.repeat !== "none";
+  const late = !done && i.kind === "task" && i.at && dayOf(i.at) < data.today;
+  const sub = [
+    i.at && (showDay ? dayName(dayOf(i.at)) + ", " : "") + hour(i.at),
+    REPEAT[i.repeat], i.priority === "high" && "ưu tiên cao", i.status === "paused" && "tạm hoãn", i.tag,
+  ].filter(Boolean).join(" · ");
+  const body = h("span", { class: "body" }, h("span", { class: "name" }, i.content), sub && h("div", { class: "sub" + (late ? " late" : "") }, sub));
+  if (repeat) return h("div", { class: "row" }, h("span", { class: "tick none" }, "↻"), body);
+  return h("button", {
+    class: "row" + (done ? " done" : ""), role: "checkbox", "aria-checked": String(done),
+    onclick: () => call(done ? "item_open" : "item_done", { id: i.id }),
+  }, h("span", { class: "tick" + (done ? " on" : "") }), body);
+}
+const list = (rows, empty) => h("div", { class: "list" }, rows.length ? rows : h("div", { class: "empty" }, empty));
+const group = (title, items, showDay) => items.length ? [h("h2", {}, title + " ", h("small", {}, String(items.length))), list(items.map((i) => itemRow(i, showDay)))] : [];
+
+function habitRow(s) {
+  const goal = s.target ? `${s.amount != null ? s.amount : s.done ? "đủ" : 0}/${s.target}${s.unit ? " " + s.unit : ""}` : null;
+  const sub = [goal, s.streak > 1 && `${s.streak} ngày liền`].filter(Boolean).join(" · ");
+  return h("button", {
+    class: "row", role: "checkbox", "aria-checked": String(s.done),
+    onclick: () => {
+      if (s.done && s.amount != null) return toast("Bạn đã ghi số lượng. Muốn sửa thì nhắn cho bot nhé.");
+      if (s.done) return call("habit_undo", { id: s.id, amount: before.get(s.id) });
+      before.set(s.id, s.amount); // để bỏ dấu thì trả lại số lượng đã ghi
+      call("habit_done", { id: s.id });
+    },
+  }, h("span", { class: "tick" + (s.done ? " on" : "") }), h("span", { class: "body" }, h("span", { class: "name" }, s.name), sub && h("div", { class: "sub" }, sub)));
+}
+
+// ---------- Bốn trang ----------
+const pages = {
+  today() {
+    const at = (i) => i.at && dayOf(i.at);
+    const now = data.items.filter((i) => at(i) === data.today || (i.status === "done" && !i.at));
+    const late = data.items.filter((i) => i.kind === "task" && i.status !== "done" && i.status !== "paused" && at(i) && at(i) < data.today);
+    const habits = data.habits.filter((s) => s.planned);
+    const thisMonth = data.money.month === data.today.slice(0, 7);
+    return [
+      h("h1", {}, dayName(data.today, true)),
+      ...group("Quá hạn", late, true),
+      h("h2", {}, "Lịch và việc"),
+      list(now.map((i) => itemRow(i)), "Hôm nay chưa có gì. Nhắn cho bot để thêm nhé."),
+      h("h2", {}, "Thói quen"),
+      list(habits.map(habitRow), data.habits.length ? "Hôm nay không có thói quen nào cần làm." : "Chưa có thói quen nào. Thử nhắn bot: “Tôi muốn đọc sách 20 phút mỗi ngày”."),
+      ...(thisMonth ? [h("h2", {}, "Đã chi"), h("div", { class: "figures" },
+        h("div", {}, h("span", {}, "Hôm nay"), h("b", {}, vnd(data.money.today))),
+        h("div", {}, h("span", {}, "Từ đầu tháng"), h("b", {}, vnd(data.money.out))))] : []),
+    ];
+  },
+
+  tasks() {
+    const at = (i) => i.at && dayOf(i.at);
+    const open = data.items.filter((i) => i.status === "open" || i.status === "doing");
+    const past = open.filter((i) => at(i) && at(i) < data.today);
+    const groups = [
+      ...group("Quá hạn", past.filter((i) => i.kind === "task"), true),
+      ...group("Hôm nay", open.filter((i) => at(i) === data.today)),
+      ...group("Sắp tới", open.filter((i) => at(i) > data.today), true),
+      ...group("Chưa có ngày", open.filter((i) => !i.at)),
+      ...group("Đã qua, chưa đóng", past.filter((i) => i.kind !== "task"), true),
+      ...group("Tạm hoãn", data.items.filter((i) => i.status === "paused"), true),
+      ...group("Xong hôm nay", data.items.filter((i) => i.status === "done"), true),
+    ];
+    return [h("h1", {}, "Việc và lịch"), ...(groups.length ? groups : [list([], "Chưa có việc nào. Nhắn cho bot để thêm nhé.")])];
+  },
+
+  money() {
+    const m = data.money, current = data.today.slice(0, 7);
+    const go = (n) => () => { selDay = null; call("load", { month: addMonth(m.month, n) }); };
+    const [y, mo] = m.month.split("-").map(Number);
+    const head = h("div", { class: "month" },
+      h("button", { "aria-label": "Tháng trước", onclick: go(-1) }, "‹"),
+      h("h1", {}, `Tháng ${mo}/${y}`),
+      h("button", { "aria-label": "Tháng sau", disabled: m.month >= current, onclick: go(1) }, "›"));
+    if (!m.txs.length) return [head, list([], "Tháng này chưa ghi khoản nào. Thử nhắn bot: “Ăn sáng 35k”.")];
+
+    const figures = h("div", { class: "figures" },
+      h("div", { class: "main" }, h("span", {}, "Đã chi"), h("b", {}, vnd(m.out))),
+      h("div", {}, h("span", {}, "Đã thu"), h("b", {}, vnd(m.in))),
+      h("div", {}, h("span", {}, "Còn lại"), h("b", {}, vnd(m.in - m.out))));
+
+    const charts = [];
+    if (m.out) {
+      const top = m.cats[0].total;
+      charts.push(h("h2", {}, "Chi theo danh mục"), h("div", { class: "panel" }, m.cats.map((c) =>
+        h("div", { class: "bar" },
+          h("div", { class: "top" }, h("span", {}, c.name[0].toUpperCase() + c.name.slice(1)),
+            h("span", { class: "amt" }, `${vnd(c.total)} · ${Math.round(c.total / m.out * 100)}%`)),
+          h("div", { class: "fill", style: { width: c.total / top * 100 + "%" } })))));
+
+      const n = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+      const by = new Map(m.days.map((d) => [d.day, d.total]));
+      const max = Math.max(...by.values());
+      const key = (d) => `${m.month}-${String(d).padStart(2, "0")}`;
+      const read = h("div", { class: "read" });
+      const cols = h("div", { class: "cols" });
+      const show = (k) => {
+        const best = m.days.find((d) => d.total === max);
+        read.replaceChildren(...(k ? [dayName(k, true) + ": ", h("b", {}, vnd(by.get(k) || 0))]
+          : [h("span", {}, "Nhiều nhất "), h("b", {}, vnd(max)), h("span", {}, `, ${dayName(best.day, true)}. Chạm cột để xem từng ngày.`)]));
+        for (const b of cols.children) b.classList.toggle("sel", b.dataset.k === k);
+      };
+      for (let d = 1; d <= n; d++) {
+        const k = key(d), v = by.get(k) || 0;
+        cols.append(h("button", {
+          "data-k": k, "aria-label": `${dayName(k, true)}: ${vnd(v)}`,
+          onclick: () => { selDay = selDay === k ? null : k; show(selDay); },
+          onmouseenter: () => show(k), onmouseleave: () => show(selDay),
+        }, v ? h("i", { style: { height: Math.max(v / max * 100, 2) + "%" } }) : ""));
+      }
+      show(selDay);
+      charts.push(h("h2", {}, "Chi theo ngày"), h("div", { class: "panel" }, read, cols,
+        h("div", { class: "ticks" }, h("span", {}, "1"), h("span", {}, String(Math.ceil(n / 2))), h("span", {}, String(n)))));
+    }
+
+    const rows = [];
+    let last = null;
+    for (const x of m.txs) {
+      if (x.day !== last) {
+        const sum = m.days.find((d) => d.day === x.day)?.total;
+        rows.push(h("div", { class: "day" }, h("span", {}, dayName(x.day, true)), h("span", { class: "amt" }, sum ? "chi " + vnd(sum) : "")));
+        last = x.day;
+      }
+      rows.push(h("div", { class: "row" }, h("span", { class: "body" }, x.note || x.category, h("div", { class: "sub" }, x.category)),
+        h("span", { class: "amt" + (x.direction === "in" ? " in" : "") }, (x.direction === "in" ? "+" : "−") + vnd(x.amount))));
+    }
+    return [head, figures, ...charts, h("h2", {}, "Từng khoản"), h("div", { class: "list" }, rows)];
+  },
+
+  habits() {
+    if (!data.habits.length) return [h("h1", {}, "Thói quen"), list([], "Chưa có thói quen nào. Thử nhắn bot: “Tôi muốn đọc sách 20 phút mỗi ngày”.")];
+    const mark = { done: "✓", miss: "", todo: "", off: "–", none: "" };
+    const word = { done: "đã làm", miss: "bỏ lỡ", todo: "chưa làm", off: "không có lịch", none: "chưa theo dõi" };
+    return [h("h1", {}, "Thói quen"), h("div", { class: "list" }, data.habits.map((s) => {
+      const row = habitRow(s);
+      row.querySelector(".body").append(h("div", { class: "sub" }, `Đạt ${s.hit}/${s.total} ngày gần đây · dài nhất ${s.best} ngày`));
+      return h("div", { class: "hb" }, row, h("div", { class: "habit" }, s.week.map((w) =>
+        h("div", {}, h("i", { class: w.state, title: `${dayName(w.d, true)}: ${word[w.state]}`, role: "img", "aria-label": word[w.state] }, mark[w.state]),
+          ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(w.d).getUTCDay()]))));
+    }))];
+  },
+};
+
+function render() {
+  $("nav").hidden = false;
+  $("nav").firstElementChild.replaceChildren(...TABS.map(([id, name]) =>
+    h("button", { "aria-current": tab === id && "page", onclick: () => { tab = id; render(); scrollTo(0, 0); } }, name)));
+  $("main").replaceChildren(...(demo ? [h("div", { class: "sample" }, "Đây là dữ liệu mẫu để xem thử giao diện.")] : []), ...pages[tab]());
+}
+
+// ---------- Dữ liệu mẫu (chỉ khi mở với ?demo) ----------
+let sample;
+function demoData(action, x) {
+  const today = dayOf(new Date()), shift = (n) => new Date(Date.parse(today) + n * 864e5).toISOString().slice(0, 10);
+  const t = (n, hm) => `${shift(n)}T${hm}:00+07:00`;
+  if (!sample) {
+    const it = (id, kind, content, at, more) => ({ id, kind, content, at, tag: null, status: "open", priority: "normal", repeat: "none", ...more });
+    const wk = (s) => [...s].map((c, n) => ({ d: shift(n - 6), state: { d: "done", m: "miss", t: "todo", o: "off" }[c] }));
+    sample = {
+      items: [
+        it(1, "task", "Gửi hồ sơ cho kế toán", t(-2, "08:00"), { priority: "high" }), it(2, "event", "Đi ngân hàng", t(0, "08:00")),
+        it(3, "reminder", "Đóng tiền mạng", t(0, "19:00"), { repeat: "monthly", tag: "hóa đơn" }), it(4, "task", "Mua quà sinh nhật", t(0, "17:30"), { status: "done" }),
+        it(5, "event", "Họp phụ huynh ở trường, nhớ mang theo sổ liên lạc và học bạ", t(3, "14:00")), it(6, "task", "Làm kệ sách phòng khách", null),
+      ],
+      habits: [
+        { id: 1, name: "Đọc sách", target: 20, unit: "phút", amount: 10, planned: true, done: false, streak: 5, best: 12, hit: 24, total: 29, week: wk("ddddddt") },
+        { id: 2, name: "Tập thể dục", target: null, unit: null, amount: null, planned: true, done: true, streak: 2, best: 4, hit: 8, total: 13, week: wk("domodod") },
+      ],
+    };
+  }
+  const f = (l) => l.find((e) => e.id === x.id);
+  if (action === "item_done") f(sample.items).status = "done";
+  if (action === "item_open") f(sample.items).status = "open";
+  if (action === "habit_done") { const s = f(sample.habits); s.done = true; s.amount = null; s.week[6].state = "done"; }
+  if (action === "habit_undo") { const s = f(sample.habits); s.done = false; s.amount = x.amount ?? null; s.week[6].state = "todo"; }
+  const month = x.month || data?.money.month || today.slice(0, 7), txs = [];
+  const add = (d, amount, category, note, direction) => {
+    const day = `${month}-${String(d).padStart(2, "0")}`;
+    if (day <= today) txs.unshift({ id: txs.length + 1, direction: direction || "out", amount, category, note, day });
+  };
+  add(1, 12000000, "lương", "Lương tháng", "in"); add(1, 3500000, "nhà cửa", "Tiền nhà"); add(2, 35000, "ăn uống", "Ăn sáng"); add(3, 80000, "đi lại", "Đổ xăng");
+  add(5, 420000, "mua sắm", "Áo khoác"); add(7, 250000, "hóa đơn", "Tiền mạng"); add(9, 610000, "ăn uống", "Ăn tối gia đình"); add(12, 180000, "sức khỏe", "Thuốc cảm");
+  add(15, 95000, "ăn uống", "Cà phê với bạn"); add(18, 320000, "giải trí", "Xem phim"); add(20, 145000, "ăn uống", "Đi chợ"); add(21, 35000, "ăn uống", "Ăn sáng");
+  const out = txs.filter((e) => e.direction === "out"), sum = (l) => l.reduce((s, e) => s + e.amount, 0);
+  const by = (k) => [...new Set(out.map((e) => e[k]))].map((v) => ({ v, l: out.filter((e) => e[k] === v) }));
+  return { today, ...sample, money: {
+    month, in: sum(txs) - sum(out), out: sum(out), today: sum(out.filter((e) => e.day === today)), txs,
+    cats: by("category").map((g) => ({ name: g.v, total: sum(g.l), n: g.l.length })).sort((a, b) => b.total - a.total),
+    days: by("day").map((g) => ({ day: g.v, total: sum(g.l) })),
+  } };
+}
+
+// ---------- Khởi động ----------
+function theme() {
+  const dark = app?.initData ? app.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+theme();
+app?.onEvent?.("themeChanged", theme);
+app?.ready?.();
+app?.expand?.();
+if (demo || (app?.initData && /^[a-z0-9]{20}$/.test(ref))) {
+  call("load");
+  // Quay lại trang sau khi nhắn bot thì tải số liệu mới.
+  if (!demo) document.addEventListener("visibilitychange", () => { if (!document.hidden && data) call("load"); });
+} else {
+  stop("Trang này chỉ mở được từ Telegram. Vào khung chat với trợ lý rồi bấm nút “Mở trang” cạnh ô nhập tin nhé.");
+}
+</script>
+</body>
+</html>
