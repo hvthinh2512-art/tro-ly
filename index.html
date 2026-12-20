@@ -16,7 +16,7 @@
   --card: rgba(246, 252, 251, .74); --edge: rgba(255, 255, 255, .8); --shade: 0 8px 24px rgba(24, 78, 84, .10);
   --ink: #16363a; --ink2: #47666a; --line: rgba(22, 80, 86, .13); --axis: #82a4a7;
   --brand: #0c7379; --brand2: #0b5d68; --text-brand: #0a666c; --wash: rgba(12, 115, 121, .12); --bar: #0c8288; --rest: rgba(12, 115, 121, .18);
-  --bad: #b3304f; --pink: #ea6f8e; --good: #0a6b3c; --nav: rgba(240, 250, 249, .88);
+  --bad: #b3304f; --pink: #ea6f8e; --good: #0a6b3c; --nav: rgba(240, 250, 249, .88); --sheet: #f2faf9; --field: #fff;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -24,7 +24,7 @@
   --card: rgba(190, 235, 235, .09); --edge: rgba(255, 255, 255, .10); --shade: 0 8px 24px rgba(0, 0, 0, .22);
   --ink: #e9f5f4; --ink2: #a5c3c4; --line: rgba(220, 245, 245, .13); --axis: #62868a;
   --brand: #0f7d83; --brand2: #0a5963; --text-brand: #6fd0d1; --wash: rgba(111, 208, 209, .14); --bar: #3fb3b5; --rest: rgba(111, 208, 209, .18);
-  --bad: #ff9db0; --pink: #ea6f8e; --good: #7fdcab; --nav: rgba(14, 42, 46, .92);
+  --bad: #ff9db0; --pink: #ea6f8e; --good: #7fdcab; --nav: rgba(14, 42, 46, .92); --sheet: #14363b; --field: #0e2a2e;
 }
 * { box-sizing: border-box; }
 html { background: #b4d6d8; }
@@ -72,7 +72,9 @@ h2 { font-size: 16px; font-weight: 600; margin: 0; }
 .banner button { background: #eefaf8; color: #0a5f66; border-radius: 12px; padding: 9px 16px; font-weight: 600; font-size: 14px; }
 .banner svg { position: absolute; right: -4px; bottom: -6px; width: 136px; }
 
-.row { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 11px 0; min-height: 50px; }
+.row { display: flex; gap: 4px; align-items: center; min-height: 50px; }
+.row > .hit { flex: none; width: 44px; min-height: 48px; margin-left: -9px; padding: 0; display: grid; place-items: center; border-radius: 12px; }
+.row > .open { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; text-align: left; padding: 11px 0; border-radius: 8px; }
 .row + .row, .day + .row { border-top: 1px solid var(--line); }
 .card > .row:last-child { padding-bottom: 2px; }
 .body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -111,7 +113,7 @@ h2 { font-size: 16px; font-weight: 600; margin: 0; }
 .day { display: flex; justify-content: space-between; padding: 14px 0 4px; color: var(--ink2); font-size: 13px; font-weight: 500; }
 .in { color: var(--good); }
 
-.habit .row { padding: 0; }
+.habit .row > .open { padding: 2px 0; }
 .flame { flex: none; padding: 5px 10px; border-radius: 12px; background: color-mix(in srgb, #f08a3c 20%, transparent); font-weight: 600; font-size: 14px; }
 .meter { height: 8px; border-radius: 4px; background: var(--rest); margin: 14px 0 0; overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 4px; background: var(--bar); }
@@ -128,11 +130,57 @@ nav p { display: none; }
 nav button { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 18px; font-size: 12px; font-weight: 500; color: var(--ink2); transition: background .2s, color .2s; }
 nav button svg { width: 22px; height: 22px; }
 nav button[aria-current] { background: var(--brand); color: #fff; font-weight: 600; }
+.month h2 { font-size: 20px; }
+.acts { display: flex; gap: 8px; align-items: center; }
+.round { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 15px; background: var(--card); border: 1px solid var(--edge); display: grid; place-items: center; }
+.round.face { background: var(--brand); color: #fff; border: 0; }
+.fab { position: fixed; z-index: 2; right: 18px; bottom: calc(96px + env(safe-area-inset-bottom)); width: 58px; height: 58px; padding: 0; border-radius: 20px; background: var(--brand); color: #fff; display: grid; place-items: center; box-shadow: 0 10px 26px rgba(12, 80, 86, .38); }
+.fab[hidden] { display: none; }
+.fab svg { width: 26px; }
+.fab span { display: none; }
+.side { display: grid; gap: 12px; min-width: 0; }
+.notes { columns: 260px; column-gap: 14px; }
+.memo { display: block; width: 100%; text-align: left; break-inside: avoid; margin-bottom: 14px; border-top: 4px solid var(--c); }
+.memo p { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 12; -webkit-box-orient: vertical; overflow: hidden; }
+.memo small { color: var(--ink2); font-size: 13px; }
+.find { display: flex; gap: 8px; margin-bottom: 16px; }
+.find input { flex: 1; min-width: 0; }
+input, select, textarea { width: 100%; min-width: 0; min-height: 46px; padding: 10px 13px; border-radius: 13px; border: 1px solid var(--axis); background: var(--field); color: var(--ink); font: 16px/1.4 "Be Vietnam Pro", system-ui, sans-serif; }
+textarea { min-height: 76px; resize: vertical; display: block; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
+dialog { width: min(520px, 100vw); max-width: none; max-height: min(92dvh, 820px); margin: auto auto 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); border: 1px solid var(--edge); border-radius: 26px 26px 0 0; background: var(--sheet); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+dialog::backdrop { background: rgba(8, 38, 42, .45); }
+dialog > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+dialog h2 { font-size: 19px; }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+form .pick { margin: 0; }
+.pick button { min-height: 42px; padding: 8px 13px; border-radius: 12px; background: var(--wash); color: var(--text-brand); font-weight: 600; font-size: 14px; }
+.pick button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+form { display: grid; gap: 14px; }
+label, .lab { display: grid; gap: 5px; align-content: start; font-size: 13px; font-weight: 600; color: var(--ink2); min-width: 0; }
+label small, .hint { font-weight: 400; color: var(--ink2); font-size: 13px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.check { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; }
+.check input { flex: none; width: 20px; min-height: 20px; height: 20px; accent-color: var(--brand); }
+.main { min-height: 48px; padding: 10px 20px; border-radius: 14px; background: var(--brand); color: #fff; font-weight: 600; }
+.main:disabled { opacity: .6; }
+.plain { min-height: 48px; padding: 10px 16px; border-radius: 14px; background: var(--wash); color: var(--text-brand); font-weight: 600; }
+.plain.del { color: var(--bad); }
+.foot { display: flex; gap: 10px; }
+.foot .main { flex: 1; }
+.err { margin: 0; color: var(--bad); font-size: 14px; font-weight: 500; }
+.err:empty { display: none; }
+.login { max-width: 400px; margin: 12vh auto 0; padding: 26px 22px; }
+.login svg { width: 120px; margin: 0 auto 8px; }
+.login h1 { text-align: center; margin-bottom: 8px; }
+.login > p { text-align: center; color: var(--ink2); margin: 0 0 18px; }
+.login .code { text-align: center; font-size: 24px; letter-spacing: .12em; font-weight: 600; }
 .sample { text-align: center; color: var(--ink2); font-size: 13px; margin: 0 0 12px; }
 .note { max-width: 340px; margin: 26vh auto 0; text-align: center; }
 .note button { margin-top: 14px; padding: 10px 20px; border-radius: 12px; background: var(--brand); color: #fff; font-weight: 600; }
 #toast { position: fixed; z-index: 3; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: 88vw; background: #12363a; color: #fff; padding: 11px 18px; border-radius: 14px; font-size: 14px; }
 #toast:empty { display: none; }
+#toast button { margin: -8px -8px -8px 8px; padding: 8px 10px; color: #8fe6e2; font-weight: 700; }
 main.busy .tick { opacity: .55; }
 @media (prefers-reduced-motion: no-preference) {
   main.enter .card, main.enter .banner { animation: rise .35s both cubic-bezier(.2, .7, .3, 1); }
@@ -143,31 +191,53 @@ main.busy .tick { opacity: .55; }
 }
 @media (min-width: 900px) {
   body { padding: 28px; }
-  main { max-width: 1120px; padding: 8px 8px 8px 248px; }
-  nav { inset: 36px auto auto max(36px, calc(50vw - 552px)); width: 216px; margin: 0; padding: 18px 14px; }
+  main { max-width: 1440px; padding: 8px 8px 40px 248px; }
+  nav { inset: 36px auto auto max(36px, calc(50vw - 712px)); width: 216px; margin: 0; padding: 18px 14px; }
   nav p { display: block; margin: 0 10px 16px; font-weight: 700; font-size: 17px; }
   nav div { display: grid; }
   nav button { display: flex; align-items: center; gap: 12px; padding: 11px 14px; font-size: 14px; border-radius: 14px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .stack { gap: 16px; }
   #toast { bottom: 28px; }
+  .side { gap: 16px; }
+  .notes { columns: 280px; }
+  .fab { right: auto; bottom: auto; top: 372px; left: max(36px, calc(50vw - 712px)); width: 216px; height: 52px; border-radius: 16px; display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 600; }
+  .fab svg { width: 20px; }
+  .fab span { display: inline; }
+  .login { transform: translateX(-120px); }
+  dialog { margin: auto; border-radius: 26px; padding: 24px; }
+}
+@media (min-width: 1300px) {
+  .grid.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.wide > .side { display: contents; }
 }
 </style>
 </head>
 <body>
 <main id="main"><p class="note">Đang tải…</p></main>
 <nav id="nav" hidden><p>Trợ lý</p><div></div></nav>
+<button id="add" class="fab" aria-label="Thêm mới" hidden></button>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 <div id="toast" role="status"></div>
 <script>
 "use strict";
 const app = window.Telegram?.WebApp;
 const query = new URLSearchParams(location.search);
 const demo = query.has("demo");
-const ref = query.get("p") || "";
+const REF = /^[a-z0-9]{20}$/;
+// Bộ nhớ trình duyệt có thể bị chặn, nên luôn bọc lại.
+const store = {
+  get(k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v, keep) { if (!demo) try { (keep ? localStorage : sessionStorage).setItem(k, v); } catch { /* bỏ qua */ } },
+  drop(k) { if (!demo) try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch { /* bỏ qua */ } },
+};
+const ref = query.get("p") || store.get("troly.ref") || "";
+const inTelegram = !!app?.initData;
+let session = store.get("troly.session");
 const $ = (id) => document.getElementById(id);
-const TABS = [["today", "Hôm nay", "home"], ["tasks", "Việc", "list"], ["money", "Thu chi", "wallet"], ["habits", "Thói quen", "leaf"]];
+const TABS = [["today", "Hôm nay", "home"], ["tasks", "Việc", "list"], ["money", "Thu chi", "wallet"], ["habits", "Thói quen", "leaf"], ["notes", "Ghi chú", "note"]];
 const before = new Map();
-let data = null, tab = "today", busy = false, selDay = null;
+let data = null, tab = "today", selDay = null, words = "", prevTab = "today";
 
 // Dựng phần tử bằng textContent, không bao giờ chèn HTML từ dữ liệu.
 const SVG = new Set(["svg", "path", "circle", "rect", "ellipse", "g"]);
@@ -191,7 +261,9 @@ const ICONS = {
   left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7",
   calendar: "M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v4M16 3v4",
   flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 1-3 0-6 2-9z",
-  chart: "M5 20V11M12 20V4M19 20v-6",
+  chart: "M5 20V11M12 20V4M19 20v-6", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18",
+  search: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.5 16.5L21 21", user: "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20c1-4 4-5 7-5s6 1 7 5",
+  note: "M6 4h12a1 1 0 0 1 1 1v9l-5 6H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM19 14h-5v6M9 9h6M9 13h3",
 };
 const icon = (n) => h("svg", { viewBox: "0 0 24 24", width: 20, fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }, h("path", { d: ICONS[n] }));
 // Màu đi theo danh mục, không đổi theo thứ hạng.
@@ -201,7 +273,7 @@ const CATS = {
   "lương": ["💰", "#0a8a50"], "kinh doanh": ["💼", "#0a8a50"],
 };
 const cat = (n) => CATS[n] || ["📌", "#7d9396"];
-const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : "";
 const TZ = "Asia/Ho_Chi_Minh";
 const vnd = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
 const dayOf = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
@@ -211,42 +283,117 @@ const addMonth = (m, n) => { const d = new Date(m + "-01"); d.setUTCMonth(d.getU
 const REPEAT = { daily: "lặp hằng ngày", weekly: "lặp hằng tuần", monthly: "lặp hằng tháng", yearly: "lặp hằng năm" };
 
 let toastTimer;
-function toast(msg) {
-  $("toast").textContent = msg;
+function toast(msg, label, fn) {
+  $("toast").replaceChildren(msg, ...(label ? [h("button", { onclick: () => { $("toast").replaceChildren(); fn(); } }, label)] : []));
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 3500);
+  toastTimer = setTimeout(() => $("toast").replaceChildren(), label ? 8000 : 3500);
 }
 
-async function call(action, extra) {
-  if (busy) return;
-  busy = true;
-  $("main").classList.add("busy");
-  try {
-    if (demo) data = demoData(action, extra || {});
+// Gọi máy chủ. Lỗi do nhập sai có sẵn lời giải thích (e.known).
+async function api(action, extra) {
+  if (demo) return demoData(action, extra || {});
+  const r = await fetch(`https://${ref}.supabase.co/functions/v1/bot`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-web": "1", ...(inTelegram ? { "x-init-data": app.initData } : session ? { "x-session": session } : {}) },
+    body: JSON.stringify({ action, month: data?.money.month, ...extra }),
+  });
+  if (r.ok) return r.json();
+  const b = await r.json().catch(() => ({}));
+  throw Object.assign(new Error(b.message || "HTTP " + r.status), { status: r.status, known: !!b.message });
+}
+function failed(e) {
+  if (e.status === 403) {
+    if (inTelegram) stop("Phiên mở trang đã hết hạn hoặc bạn không phải chủ trợ lý này. Đóng trang rồi mở lại từ Telegram nhé.");
     else {
-      const r = await fetch(`https://${ref}.supabase.co/functions/v1/bot`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-init-data": app.initData },
-        body: JSON.stringify({ action, month: data?.money.month, ...extra }),
-      });
-      if (r.status === 403) return stop("Phiên mở trang đã hết hạn hoặc bạn không phải chủ trợ lý này. Đóng trang rồi mở lại từ Telegram nhé.");
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      data = await r.json();
+      store.drop("troly.session");
+      session = data = null;
+      loginPage("Phiên đăng nhập đã hết hạn, bạn đăng nhập lại nhé.");
     }
-    render(action === "load");
+    return true;
+  }
+  if (!e.known) console.error(e);
+  return false;
+}
+const why = (e) => e.known ? e.message : "Chưa lưu được. Kiểm tra mạng rồi thử lại nhé.";
+
+// Các lệnh chạy lần lượt để kết quả cũ không đè lên kết quả mới.
+let chain = Promise.resolve();
+function send(action, extra) {
+  const p = chain.then(async () => {
+    $("main").classList.add("busy");
+    try { data = await api(action, extra); } finally { $("main").classList.remove("busy"); }
+    render(action === "load" && !extra?.quiet);
+  });
+  chain = p.catch(() => {});
+  return p;
+}
+async function call(action, extra) {
+  try {
+    await send(action, extra);
+    return true;
   } catch (e) {
-    console.error(e);
-    if (data) toast("Chưa lưu được. Kiểm tra mạng rồi thử lại nhé.");
+    if (failed(e)) return false;
+    if (data) toast(why(e));
     else stop("Không tải được dữ liệu. Kiểm tra mạng rồi thử lại nhé.", true);
-  } finally {
-    busy = false;
-    $("main").classList.remove("busy");
+    return false;
   }
 }
 
+function bare(...kids) {
+  $("nav").hidden = $("add").hidden = true;
+  if ($("sheet").open) $("sheet").close();
+  $("main").replaceChildren(...kids);
+}
 function stop(msg, retry) {
-  $("nav").hidden = true;
-  $("main").replaceChildren(h("div", { class: "note" }, msg, retry && h("br"), retry && h("button", { onclick: () => call("load") }, "Thử lại")));
+  bare(h("div", { class: "note" }, msg, retry && h("br"), retry && h("button", { onclick: () => call("load") }, "Thử lại")));
+}
+
+// ---------- Đăng nhập bằng mã gửi vào Telegram ----------
+function loginPage(msg) {
+  const err = h("p", { class: "err", role: "alert" }, msg || "");
+  const box = h("section", { class: "card login" });
+  const run = (btn, fn) => async (ev) => {
+    ev.preventDefault();
+    err.textContent = "";
+    btn.disabled = true;
+    try { await fn(); } catch (e) {
+      if (!e.known) console.error(e);
+      err.textContent = e.known ? e.message : e.status === 403 ? "Trợ lý này chưa có chủ. Bạn kết nối bot trong Telegram trước nhé." : "Không kết nối được. Kiểm tra mạng rồi thử lại nhé.";
+    }
+    btn.disabled = false;
+  };
+  const intro = (text) => [art(), h("h1", {}, "Trợ lý cá nhân"), h("p", {}, text)];
+  const askCode = () => {
+    const ok = h("button", { class: "main", type: "submit" }, "Gửi mã vào Telegram");
+    box.replaceChildren(...intro("Bot sẽ gửi cho bạn một mã dùng một lần."), h("form", { onsubmit: run(ok, async () => enterCode((await api("login_start")).id)) }, err, ok));
+  };
+  const enterCode = (id) => {
+    const code = h("input", { class: "code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: 11, placeholder: "0000 0000", "aria-label": "Mã 8 số" });
+    const keep = h("input", { type: "checkbox", checked: true });
+    const ok = h("button", { class: "main", type: "submit" }, "Đăng nhập");
+    box.replaceChildren(...intro("Mở Telegram, xem tin bot vừa gửi rồi nhập mã 8 số vào đây."), h("form", {
+      novalidate: true,
+      onsubmit: run(ok, async () => {
+        if (code.value.replace(/\D/g, "").length !== 8) throw Object.assign(new Error("Mã gồm 8 chữ số."), { known: true });
+        session = (await api("login_check", { id, code: code.value, remember: keep.checked })).token;
+        store.set("troly.session", session, keep.checked);
+        store.set("troly.ref", ref, true);
+        await call("load");
+      }),
+    }, code, h("label", { class: "check" }, keep, "Ghi nhớ máy này 30 ngày"), err, ok, h("button", { class: "plain", type: "button", onclick: askCode }, "Gửi mã khác")));
+    code.focus();
+  };
+  bare(box);
+  askCode();
+}
+async function logout(all) {
+  try { await api(all ? "logout_all" : "logout"); } catch (e) {
+    if (e.status !== 403) return toast("Chưa đăng xuất được. Kiểm tra mạng rồi thử lại nhé.");
+  }
+  if (inTelegram) { $("sheet").close(); return toast("Đã đăng xuất mọi trình duyệt."); }
+  store.drop("troly.session");
+  session = data = null;
+  loginPage();
 }
 
 // ---------- Các mảnh dùng chung ----------
@@ -263,34 +410,51 @@ const go = (id) => () => {
 };
 
 function itemRow(i, showDay) {
-  const done = i.status === "done";
+  const done = i.status === "done", note = i.kind === "note";
   const late = !done && i.kind === "task" && at(i) && at(i) < data.today;
   const sub = [
     i.at && (showDay ? dayName(at(i)) + ", " : "") + hour(i.at),
-    REPEAT[i.repeat], i.priority === "high" && "ưu tiên cao", i.status === "paused" && "tạm hoãn", i.tag,
+    REPEAT[i.repeat], note ? "ghi chú" : i.priority === "high" && "ưu tiên cao", i.status === "paused" && "tạm hoãn", i.tag,
   ].filter(Boolean).join(" · ");
-  const body = h("span", { class: "body" }, h("span", { class: "name" }, i.content), sub && h("div", { class: "sub" + (late ? " late" : "") }, sub));
-  if (i.repeat !== "none") return h("div", { class: "row" }, h("span", { class: "tick loop" }, icon("loop")), body);
-  return h("button", {
-    class: "row" + (done ? " done" : ""), role: "checkbox", "aria-checked": String(done),
-    onclick: () => call(done ? "item_open" : "item_done", { id: i.id }),
-  }, tick(done), body);
+  const fixed = note || i.repeat !== "none";
+  return h("div", { class: "row" + (done && !note ? " done" : "") },
+    fixed ? h("span", { class: "hit" }, h("span", { class: "tick loop" }, icon(note ? "note" : "loop")))
+      : h("button", { class: "hit", role: "checkbox", "aria-checked": String(done), "aria-label": "Xong: " + i.content, onclick: () => call(done ? "item_open" : "item_done", { id: i.id }) }, tick(done)),
+    h("button", { class: "open", onclick: () => edit(note ? "note" : "item", i) },
+      h("span", { class: "body" }, h("span", { class: "name" }, i.content.length > 160 ? i.content.slice(0, 160) + "…" : i.content), sub && h("div", { class: "sub" + (late ? " late" : "") }, sub))));
+}
+function txRow(x, showDay) {
+  const [emo, c] = cat(x.category);
+  return h("div", { class: "row" }, h("button", { class: "open", onclick: () => edit("tx", x) },
+    h("span", { class: "chip soft", style: { "--c": c }, "aria-hidden": "true" }, emo),
+    h("span", { class: "body" }, h("span", { class: "name" }, x.note || cap(x.category)), h("div", { class: "sub" }, (showDay ? `${dayName(x.day)}/${x.day.slice(0, 4)} · ` : "") + cap(x.category))),
+    h("span", { class: "num name" + (x.direction === "in" ? " in" : "") }, (x.direction === "in" ? "+" : "−") + vnd(x.amount))));
 }
 const group = (title, items, showDay) => items.length ? card(title, count(items.length), items.map((i) => itemRow(i, showDay))) : null;
 
 const goalText = (s) => s.target ? `${s.amount != null ? s.amount : s.done ? s.target : 0}/${s.target}${s.unit ? " " + s.unit : ""}` : "";
 function habitRow(s, flame) {
-  return h("button", {
-    class: "row", role: "checkbox", "aria-checked": String(s.done),
+  return h("div", { class: "row" }, h("button", {
+    class: "hit", role: "checkbox", "aria-checked": String(s.done), "aria-label": "Xong: " + s.name,
     onclick: () => {
-      if (s.done && s.amount != null) return toast("Bạn đã ghi số lượng. Muốn sửa thì nhắn cho bot nhé.");
+      if (s.done && s.amount != null) return edit("habit", s); // đã ghi số lượng thì mở ra để sửa số
       if (s.done) return call("habit_undo", { id: s.id, amount: before.get(s.id) });
       before.set(s.id, s.amount); // để bỏ dấu thì trả lại số lượng đã ghi
       call("habit_done", { id: s.id });
     },
-  }, tick(s.done), h("span", { class: "body" }, h("span", { class: "name" }, s.name), goalText(s) && h("div", { class: "sub" }, goalText(s))),
-    flame && s.streak > 0 && h("span", { class: "flame", "aria-label": `${s.streak} ngày liền` }, "🔥 " + s.streak));
+  }, tick(s.done)), h("button", { class: "open", onclick: () => edit("habit", s) },
+    h("span", { class: "body" }, h("span", { class: "name" }, s.name), goalText(s) && h("div", { class: "sub" }, goalText(s))),
+    flame && s.streak > 0 && h("span", { class: "flame", "aria-label": `${s.streak} ngày liền` }, "🔥 " + s.streak)));
 }
+
+// Đầu trang có nút tìm kiếm và tài khoản.
+const acts = () => h("div", { class: "acts" },
+  h("button", { class: "round", "aria-label": "Tìm kiếm", onclick: () => { prevTab = tab; words = ""; go("search")(); } }, icon("search")),
+  h("button", { class: "round face", "aria-label": "Tài khoản", onclick: account }, icon("user")));
+const pageTop = (title) => h("div", { class: "top" }, h("h1", {}, title), acts());
+const NOTE_COLORS = ["#7c6fe0", "#d9588f", "#d9822b", "#0c8288", "#257de0", "#2f9a3f"];
+const memo = (n) => h("button", { class: "card memo", style: { "--c": n.tag ? NOTE_COLORS[[...n.tag].reduce((s, c) => s + c.codePointAt(0), 0) % NOTE_COLORS.length] : "var(--axis)" }, onclick: () => edit("note", n) },
+  h("p", {}, n.content), h("small", {}, [n.priority === "high" && "📌 Đã ghim", n.tag, dayName(dayOf(n.created_at))].filter(Boolean).join(" · ")));
 
 // Hình trang trí trong khối xanh đậm.
 const art = () => h("svg", { viewBox: "0 0 136 140", "aria-hidden": "true" },
@@ -323,9 +487,8 @@ const pages = {
     return [
       h("div", { class: "top" }, h("div", {},
         h("div", { class: "hi" }, (hr < 11 ? "Chào buổi sáng" : hr < 13 ? "Chào buổi trưa" : hr < 18 ? "Chào buổi chiều" : "Chào buổi tối") + (who ? ", " + who : "") + " 👋"),
-        h("h1", {}, "Hôm nay"), h("div", { class: "when" }, dayName(data.today, true))),
-        h("div", { class: "face", "aria-hidden": "true" }, who ? [...who][0].toUpperCase() : icon("home"))),
-      h("div", { class: "grid" },
+        h("h1", {}, "Hôm nay"), h("div", { class: "when" }, dayName(data.today, true))), acts()),
+      h("div", { class: "grid wide" },
         h("div", { class: "stack" },
           card("Tiến độ hôm nay", null,
             h("div", { class: "split", "aria-hidden": "true" }, done + left + late.length ? [seg(done, "var(--bar)"), seg(left, "var(--rest)"), seg(late.length, "var(--pink)")] : seg(1, "var(--rest)")),
@@ -334,12 +497,14 @@ const pages = {
             tile("wallet", "#7c6fe0", "Chi hôm nay", vnd(data.money.today), "money"), tile("chart", "#d9588f", "Chi tháng này", vnd(data.money.out), "money"),
             tile("calendar", "#d9822b", "Sắp tới", `${ahead.length} mục`, "tasks"), tile("flame", "#0c7379", "Chuỗi thói quen", `${streak} ngày`, "habits")),
           h("div", { class: "banner" }, h("small", {}, next ? `Đừng quên · ${at(next) === data.today ? "hôm nay" : dayName(at(next))} ${hour(next.at)}` : "Lịch đang trống"),
-            h("strong", {}, next ? next.content : "Nhắn cho bot để thêm việc mới"), h("button", { onclick: go("tasks") }, "Xem lịch"), art())),
-        h("div", { class: "stack" },
+            h("strong", {}, next ? next.content : "Thêm việc mới để bot nhắc bạn"), h("button", { onclick: go("tasks") }, "Xem lịch"), art())),
+        h("div", { class: "side" }, h("div", { class: "stack" },
           group("Quá hạn", late, true),
-          card("Lịch và việc", h("button", { class: "link", onclick: go("tasks") }, "Xem hết"), now.length ? now.map((i) => itemRow(i)) : empty("Hôm nay chưa có gì. Nhắn cho bot để thêm nhé.")),
-          card("Thói quen", h("button", { class: "link", onclick: go("habits") }, "Xem hết"), habits.length ? habits.map((s) => habitRow(s, true))
-            : empty(data.habits.length ? "Hôm nay không có thói quen nào cần làm." : "Chưa có thói quen nào. Thử nhắn bot: “Tôi muốn đọc sách 20 phút mỗi ngày”.")))),
+          card("Lịch và việc", h("button", { class: "link", onclick: go("tasks") }, "Xem hết"), now.length ? now.map((i) => itemRow(i)) : empty("Hôm nay chưa có gì. Bấm dấu cộng để thêm nhé."))),
+        h("div", { class: "stack" },
+          data.notes.length > 0 && card("Ghi chú mới", h("button", { class: "link", onclick: go("notes") }, "Xem hết"), [...data.notes].sort((a, b) => b.created_at < a.created_at ? -1 : 1).slice(0, 3).map((n) => itemRow(n))),
+          card("Thói quen",h("button", { class: "link", onclick: go("habits") }, "Xem hết"), habits.length ? habits.map((s) => habitRow(s, true))
+            : empty(data.habits.length ? "Hôm nay không có thói quen nào cần làm." : "Chưa có thói quen nào. Bấm dấu cộng để tạo nhé."))))),
     ];
   },
 
@@ -355,17 +520,17 @@ const pages = {
       group("Tạm hoãn", data.items.filter((i) => i.status === "paused"), true),
       group("Xong hôm nay", data.items.filter((i) => i.status === "done"), true),
     ].filter(Boolean);
-    return [h("div", { class: "top" }, h("h1", {}, "Việc và lịch")),
-      h("div", { class: "grid" }, groups.length ? groups : h("section", { class: "card" }, empty("Chưa có việc nào. Nhắn cho bot để thêm nhé.")))];
+    return [pageTop("Việc và lịch"),
+      h("div", { class: "grid wide" }, groups.length ? groups : h("section", { class: "card" }, empty("Chưa có việc nào. Bấm dấu cộng để thêm nhé.")))];
   },
 
   money() {
     const m = data.money, [y, mo] = m.month.split("-").map(Number);
     const move = (n) => () => { selDay = null; call("load", { month: addMonth(m.month, n) }); };
-    const head = h("div", { class: "month" },
-      h("button", { "aria-label": "Tháng trước", onclick: move(-1) }, icon("left")), h("h1", {}, `Tháng ${mo}/${y}`),
-      h("button", { "aria-label": "Tháng sau", disabled: m.month >= data.today.slice(0, 7), onclick: move(1) }, icon("right")));
-    if (!m.txs.length) return [head, h("section", { class: "card" }, empty("Tháng này chưa ghi khoản nào. Thử nhắn bot: “Ăn sáng 35k”."))];
+    const head = [pageTop("Thu chi"), h("div", { class: "month" },
+      h("button", { "aria-label": "Tháng trước", onclick: move(-1) }, icon("left")), h("h2", {}, `Tháng ${mo}/${y}`),
+      h("button", { "aria-label": "Tháng sau", disabled: m.month >= data.today.slice(0, 7), onclick: move(1) }, icon("right")))];
+    if (!m.txs.length) return [...head, h("section", { class: "card" }, empty("Tháng này chưa ghi khoản nào. Bấm dấu cộng, hoặc nhắn bot: “Ăn sáng 35k”."))];
 
     const hero = h("section", { class: "card hero" }, h("span", {}, "Đã chi"), h("b", {}, vnd(m.out)),
       h("div", {}, h("p", {}, "Đã thu", h("b", {}, vnd(m.in))), h("p", {}, "Còn lại", h("b", {}, vnd(m.in - m.out)))));
@@ -414,35 +579,239 @@ const pages = {
         rows.push(h("div", { class: "day" }, h("span", {}, dayName(x.day, true)), h("span", { class: "num" }, sum ? "chi " + vnd(sum) : "")));
         last = x.day;
       }
-      const [emo, c] = cat(x.category);
-      rows.push(h("div", { class: "row" }, h("span", { class: "chip soft", style: { "--c": c }, "aria-hidden": "true" }, emo),
-        h("span", { class: "body" }, h("span", { class: "name" }, x.note || cap(x.category)), h("div", { class: "sub" }, cap(x.category))),
-        h("span", { class: "num name" + (x.direction === "in" ? " in" : "") }, (x.direction === "in" ? "+" : "−") + vnd(x.amount))));
+      rows.push(txRow(x));
     }
-    return [head, h("div", { class: "grid" }, h("div", { class: "stack" }, hero, donut), h("div", { class: "stack" }, daily, card("Từng khoản", count(m.txs.length), rows)))];
+    return [...head, h("div", { class: "grid wide" }, h("div", { class: "stack" }, hero, donut), h("div", { class: "side" }, daily, card("Từng khoản", count(m.txs.length), rows)))];
   },
 
   habits() {
     const word = { done: "đã làm", miss: "bỏ lỡ", todo: "chưa làm", off: "không có lịch", none: "chưa theo dõi" };
-    return [h("div", { class: "top" }, h("h1", {}, "Thói quen")), h("div", { class: "grid" }, data.habits.length ? data.habits.map((s) =>
+    return [pageTop("Thói quen"), h("div", { class: "grid wide" }, data.habits.length ? data.habits.map((s) =>
       h("section", { class: "card habit" }, habitRow(s, true),
         s.target && h("div", { class: "meter", "aria-hidden": "true" }, h("i", { style: { width: Math.min(100, (s.amount != null ? s.amount : s.done ? s.target : 0) / s.target * 100) + "%" } })),
         h("div", { class: "week" }, s.week.map((w) => h("div", {},
           h("i", { class: w.state, title: `${dayName(w.d, true)}: ${word[w.state]}`, role: "img", "aria-label": word[w.state] }, w.state === "done" ? icon("check") : ""),
           ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(w.d).getUTCDay()]))),
         h("div", { class: "sub" }, `Đạt ${s.hit}/${s.total} ngày gần đây · dài nhất ${s.best} ngày`)))
-      : h("section", { class: "card" }, empty("Chưa có thói quen nào. Thử nhắn bot: “Tôi muốn đọc sách 20 phút mỗi ngày”.")))];
+      : h("section", { class: "card" }, empty("Chưa có thói quen nào. Bấm dấu cộng, hoặc nhắn bot: “Tôi muốn đọc sách 20 phút mỗi ngày”."))),
+      ...(data.stopped.length ? [h("div", { style: { "margin-top": "16px" } }, card("Đã ngừng theo dõi", count(data.stopped.length), data.stopped.map((s) => h("div", { class: "row" }, h("span", { class: "body name" }, s.name),
+        h("button", { class: "link", onclick: () => call("habit_save", { id: s.id, value: { active: true } }) }, "Theo dõi lại")))))] : [])];
+  },
+
+  notes() {
+    return [pageTop("Ghi chú"), data.notes.length ? h("div", { class: "notes" }, data.notes.map(memo)) : h("section", { class: "card" }, empty("Chưa có ghi chú nào. Bấm dấu cộng để viết, hoặc nhắn bot: “Ghi lại ý tưởng…”."))];
+  },
+
+  search() {
+    const box = h("input", { type: "search", id: "q", value: words, placeholder: "Tìm việc, ghi chú, khoản chi…", "aria-label": "Từ cần tìm", enterkeyhint: "search", oninput: () => { words = box.value; clearTimeout(findTimer); findTimer = setTimeout(find, 300); } });
+    return [h("div", { class: "find" }, h("button", { class: "round", "aria-label": "Quay lại", onclick: () => go(prevTab)() }, icon("left")), box), h("div", { id: "found" })];
   },
 };
 
+let findTimer;
+async function find() {
+  const q = words.trim(), out = $("found");
+  if (!out) return;
+  if (!q) return out.replaceChildren(h("section", { class: "card" }, empty("Gõ từ cần tìm, có dấu hay không dấu đều được. Trang tìm cả việc đã xong và thu chi các tháng trước.")));
+  try {
+    const r = await api("search", { q });
+    if (q !== words.trim() || !$("found")) return; // đã gõ từ khác
+    const sum = (d) => r.txs.filter((x) => x.direction === d).reduce((s, x) => s + x.amount, 0), [o, i] = [sum("out"), sum("in")];
+    const num = (l) => count(l.length === 60 ? "60+" : l.length);
+    $("found").replaceChildren(r.items.length + r.txs.length ? h("div", { class: "grid" },
+      r.items.length > 0 && card("Việc, lịch, ghi chú", num(r.items), r.items.map((i) => itemRow(i, true))),
+      r.txs.length > 0 && card("Thu chi", num(r.txs), empty([o && "Chi " + vnd(o), i && "Thu " + vnd(i)].filter(Boolean).join(" · ") + (r.txs.length === 60 ? " (60 khoản gần nhất)" : "")), r.txs.map((x) => txRow(x, true))))
+      : h("section", { class: "card" }, empty(`Không tìm thấy gì với “${q}”.`)));
+  } catch (e) {
+    if (!failed(e)) toast("Không tìm được. Kiểm tra mạng rồi thử lại nhé.");
+  }
+}
+
+// ---------- Biểu mẫu thêm và sửa ----------
+// Đọc số tiền gõ tắt: 35k, 1tr2, 1.200.000
+function parseMoney(s) {
+  s = s.toLowerCase().replace(/\s|đ$/g, "");
+  const f = (x) => Number(x.replace(",", "."));
+  let m;
+  if ((m = s.match(/^(\d+(?:[.,]\d+)?)(?:k|n|ng|nghìn|ngàn)$/))) return Math.round(f(m[1]) * 1e3);
+  if ((m = s.match(/^(\d+)(?:tr|triệu|m)(\d{1,3})$/))) return Math.round(Number(`${m[1]}.${m[2]}`) * 1e6);
+  if ((m = s.match(/^(\d+(?:[.,]\d+)?)(?:tr|triệu|m)$/))) return Math.round(f(m[1]) * 1e6);
+  return /^\d+$|^\d{1,3}([.,]\d{3})+$/.test(s) ? Number(s.replace(/\D/g, "")) : 0;
+}
+const local = (d) => `${dayOf(d)}T${new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(d))}`;
+const vn = (s) => new Date(s + ":00+07:00");
+const field = (label, input, hint) => h("label", {}, label, input, hint);
+const choose = (list, cur, more) => h("select", more, list.map(([v, t]) => h("option", { value: v, selected: String(v) === String(cur) }, t)));
+const bad = (msg) => { throw Object.assign(new Error(msg), { known: true }); };
+
+const forms = {
+  item(i) {
+    const when = i && (i.due_at || i.at), old = when ? local(when) : "";
+    const off = i?.remind_at && when ? Math.round((new Date(when) - new Date(i.remind_at)) / 6e4) : null;
+    const presets = [["", "Không nhắc"], [0, "Đúng giờ"], [30, "Trước 30 phút"], [60, "Trước 1 giờ"], [1440, "Trước 1 ngày"]];
+    if (off != null && !presets.some(([v]) => v === off)) presets.push([off, `Như cũ: ${hour(i.remind_at)} ${dayName(dayOf(i.remind_at))}`]);
+    const text = h("textarea", { rows: 2, placeholder: "Ví dụ: Họp phụ huynh" }, i?.content || "");
+    const remind = choose(presets, i ? off ?? "" : 0);
+    const kind = choose([["task", "Việc cần làm"], ["event", "Lịch hẹn"], ["reminder", "Nhắc nhở"]], i?.kind || "task", { onchange: () => { if (!i) remind.value = kind.value === "event" ? "30" : "0"; } });
+    const date = h("input", { type: "date", value: old.slice(0, 10) }), time = h("input", { type: "time", value: old.slice(11) || "08:00" });
+    const repeat = choose([["none", "Không lặp"], ["daily", "Hằng ngày"], ["weekly", "Hằng tuần"], ["monthly", "Hằng tháng"], ["yearly", "Hằng năm"]], i?.repeat || "none");
+    const pri = choose([["normal", "Bình thường"], ["high", "Cao"], ["low", "Thấp"]], i?.priority || "normal");
+    const tag = h("input", { value: i?.tag || "", maxlength: 60, placeholder: "công việc, gia đình…" });
+    const status = i && choose([["open", "Chưa làm"], ["doing", "Đang làm"], ["paused", "Tạm hoãn"], ["done", "Xong"]], i.status);
+    const two = (...k) => h("div", { class: "two" }, ...k);
+    return {
+      body: [field("Nội dung", text), two(field("Loại", kind), status ? field("Trạng thái", status) : field("Ưu tiên", pri)),
+        two(field("Ngày", date), field("Giờ", time)), two(field("Bot nhắc", remind), field("Lặp lại", repeat)),
+        status ? two(field("Ưu tiên", pri), field("Nhãn", tag)) : field("Nhãn", tag)],
+      save() {
+        if (!text.value.trim()) bad("Bạn chưa nhập nội dung.");
+        const v = { kind: kind.value, content: text.value.trim(), tag: tag.value.trim() || null, priority: pri.value, repeat: repeat.value, due_at: "", remind_at: "" };
+        if (status) v.status = status.value;
+        if (date.value) {
+          const t = vn(`${date.value}T${time.value || "08:00"}`);
+          v.due_at = local(t);
+          if (remind.value !== "") v.remind_at = local(new Date(t - remind.value * 6e4));
+        }
+        const closed = v.status === "done" || v.status === "paused", past = v.remind_at && vn(v.remind_at) < Date.now();
+        if (v.repeat !== "none" && v.status === "done") bad("Mục lặp lại thì không đánh dấu xong được. Chọn “Không lặp” trước nhé.");
+        if (v.repeat !== "none" && !v.remind_at) bad("Mục lặp lại cần có ngày và giờ nhắc.");
+        if (past && (!closed || v.repeat !== "none")) bad("Giờ nhắc đã qua. Bạn chọn giờ sắp tới, hoặc chọn “Không nhắc”.");
+        if (past || v.status === "done") v.remind_at = "";
+        return { act: "item_save", value: v };
+      },
+      del: "item",
+    };
+  },
+  tx(x) {
+    let dir = x?.direction || "out";
+    const hint = h("small", {});
+    const amount = h("input", { value: x ? new Intl.NumberFormat("vi-VN").format(x.amount) : "", placeholder: "35k, 1tr2, 250000", autocomplete: "off", oninput: () => read() });
+    const read = () => { const n = parseMoney(amount.value); hint.textContent = n ? "= " + vnd(n) : amount.value ? "Chưa đọc được số tiền" : ""; };
+    const group = choose([...Object.keys(CATS), "khác"].map((c) => [c, cat(c)[0] + " " + cap(c)]), x?.category || "ăn uống");
+    const way = h("div", { class: "pick" });
+    const draw = () => way.replaceChildren(...[["out", "Tiền ra"], ["in", "Tiền vào"]].map(([v, t]) => h("button", { type: "button", "aria-pressed": String(dir === v), onclick: () => { dir = v; if (!x) group.value = v === "in" ? "lương" : "ăn uống"; draw(); } }, t)));
+    const note = h("input", { value: x?.note || "", maxlength: 300, placeholder: "Ăn sáng" }), date = h("input", { type: "date", value: x?.day || data.today });
+    draw();
+    read();
+    return {
+      body: [way, field("Số tiền", amount, hint), h("div", { class: "two" }, field("Danh mục", group), field("Ngày", date)), field("Ghi chú", note)],
+      save() {
+        const n = parseMoney(amount.value);
+        if (!n) bad("Số tiền chưa đúng. Ví dụ: 35k, 1tr2 hoặc 250000.");
+        if (!date.value) bad("Bạn chưa chọn ngày.");
+        return { act: "tx_save", value: { direction: dir, amount: n, category: group.value, note: note.value.trim(), date: date.value } };
+      },
+      del: "tx",
+    };
+  },
+  note(n) {
+    const text = h("textarea", { rows: 8, placeholder: "Viết gì đó…" }, n?.content || "");
+    const tag = h("input", { value: n?.tag || "", maxlength: 60, placeholder: "ý tưởng, nhật ký…" }), pin = h("input", { type: "checkbox", checked: n?.priority === "high" });
+    return {
+      body: [field("Nội dung", text), field("Nhãn", tag), h("label", { class: "check" }, pin, "Ghim lên đầu")],
+      save() {
+        if (!text.value.trim()) bad("Bạn chưa nhập nội dung.");
+        return { act: "item_save", value: { kind: "note", content: text.value.trim(), tag: tag.value.trim() || null, priority: pin.checked ? "high" : "normal" } };
+      },
+      del: "item",
+    };
+  },
+  habit(s) {
+    const num = (value, placeholder) => h("input", { type: "number", min: 0, step: "any", inputmode: "decimal", value, placeholder });
+    const name = h("input", { maxlength: 100, value: s?.name || "", placeholder: "Đọc sách" });
+    const target = num(s?.target ?? "", "20"), unit = h("input", { maxlength: 20, value: s?.unit || "", placeholder: "phút, ly, trang" });
+    const now = s?.target ? num(s.amount ?? "", s.done ? "Đã đủ" : "0") : null;
+    const days = new Set(s?.weekdays || "1234567"), pick = h("div", { class: "pick" });
+    const draw = () => pick.replaceChildren(...["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((t, k) => {
+      const d = String(k + 1);
+      return h("button", { type: "button", "aria-pressed": String(days.has(d)), onclick: () => { if (!days.delete(d)) days.add(d); draw(); } }, t);
+    }));
+    draw();
+    return {
+      body: [now && field(`Hôm nay đã làm${s.unit ? ` (${s.unit})` : ""}`, now), field("Tên thói quen", name), h("div", { class: "two" }, field("Mức mỗi ngày", target), field("Đơn vị", unit)),
+        h("span", { class: "hint" }, "Bỏ trống mức mỗi ngày nếu chỉ cần làm là được."), h("div", { class: "lab" }, "Các ngày cần làm", pick)],
+      save() {
+        if (!name.value.trim()) bad("Bạn chưa nhập tên thói quen.");
+        if (!days.size) bad("Bạn chọn ít nhất một ngày nhé.");
+        const v = { name: name.value.trim(), target: Number(target.value) || 0, unit: unit.value.trim(), weekdays: [...days].sort().join("") };
+        if (now && now.value !== String(s.amount ?? "")) v.today_amount = now.value === "" ? null : Number(now.value);
+        return { act: "habit_save", value: v };
+      },
+      del: "habit",
+    };
+  },
+};
+const NAMES = { item: "Việc, lịch", tx: "Thu chi", note: "Ghi chú", habit: "Thói quen" };
+const REMOVE = {
+  item: ["Xóa", "item_delete", "item_restore", "Đã xóa."], tx: ["Xóa", "tx_delete", "tx_restore", "Đã xóa khoản này."],
+  habit: ["Ngừng", "habit_save", "habit_save", "Đã ngừng theo dõi, lịch sử vẫn còn."],
+};
+const sheetTop = (title) => h("header", {}, h("h2", { id: "sheet-title" }, title), h("button", { class: "round", type: "button", "aria-label": "Đóng", onclick: () => $("sheet").close() }, icon("close")));
+
+function edit(type, row) {
+  const f = forms[type](row), err = h("p", { class: "err", role: "alert" });
+  const ok = h("button", { class: "main", type: "submit" }, row ? "Lưu" : "Thêm");
+  const [label, off, on, msg] = REMOVE[f.del];
+  const part = (active) => ({ id: row.id, ...(type === "habit" ? { value: { active } } : {}) });
+  const form = h("form", {
+    novalidate: true,
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      err.textContent = "";
+      ok.disabled = true;
+      try {
+        const { act, value } = f.save();
+        // Đang xem Thu chi thì chuyển tới tháng của khoản vừa ghi.
+        await send(act, { value, id: row?.id, ...(type === "tx" && tab === "money" ? { month: value.date.slice(0, 7) } : {}) });
+        $("sheet").close();
+        toast(row ? "Đã lưu." : "Đã thêm.");
+      } catch (e) {
+        if (!failed(e)) err.textContent = why(e);
+      }
+      ok.disabled = false;
+    },
+  }, f.body, err, h("div", { class: "foot" }, row && h("button", {
+    class: "plain del", type: "button",
+    onclick: async () => {
+      $("sheet").close();
+      if (await call(off, part(false))) toast(msg, "Hoàn tác", () => call(on, part(true)));
+    },
+  }, label), ok));
+  $("sheet").replaceChildren(sheetTop(row ? "Sửa " + NAMES[type].toLowerCase() : "Thêm mới"),
+    ...(row ? [] : [h("div", { class: "pick" }, Object.entries(NAMES).map(([k, t]) => h("button", { type: "button", "aria-pressed": String(k === type), onclick: () => edit(k) }, t)))]), form);
+  if (!$("sheet").open) $("sheet").showModal();
+  $("sheet").scrollTop = 0;
+  if (!row) form.querySelector("textarea, input")?.focus();
+}
+
+function account() {
+  const url = `${location.origin}${location.pathname}?p=${ref}`;
+  $("sheet").replaceChildren(sheetTop("Tài khoản"), h("div", { class: "stack" },
+    inTelegram ? [empty("Bạn có thể mở trang này trên máy tính hay trình duyệt khác, đăng nhập bằng mã bot gửi."), h("button", { class: "main", onclick: () => app.openLink(url) }, "Mở bằng trình duyệt")]
+      : [empty("Bạn đang đăng nhập trên trình duyệt này."), h("button", { class: "main", onclick: () => logout() }, "Đăng xuất")],
+    h("button", { class: "plain del", onclick: () => logout(true) }, "Đăng xuất mọi trình duyệt")));
+  $("sheet").showModal();
+}
+
+$("add").append(icon("plus"), h("span", {}, "Thêm mới"));
+$("add").addEventListener("click", () => edit({ money: "tx", habits: "habit", notes: "note" }[tab] || "item"));
+$("sheet").addEventListener("click", (ev) => { // chạm ra ngoài để đóng
+  const r = $("sheet").getBoundingClientRect();
+  if (ev.target === $("sheet") && ev.detail && (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < r.left || ev.clientX > r.right)) $("sheet").close();
+});
+
 function render(enter) {
-  $("nav").hidden = false;
+  $("nav").hidden = $("add").hidden = false;
   $("nav").lastElementChild.replaceChildren(...TABS.map(([id, name, ic]) => h("button", { "aria-current": tab === id && "page", onclick: go(id) }, icon(ic), name)));
+  if (tab === "search" && $("found") && !enter) return find(); // giữ nguyên ô đang gõ
   $("main").classList.toggle("enter", !!enter);
   $("main").replaceChildren(...(demo ? [h("p", { class: "sample" }, "Dữ liệu mẫu để xem thử giao diện")] : []), ...pages[tab]());
+  if (tab === "search") { $("q").focus(); find(); }
 }
+
 // ---------- Dữ liệu mẫu (chỉ khi mở với ?demo) ----------
-let sample;
+let sample, demoId = 100;
+const months = {};
 function demoData(action, x) {
   const today = dayOf(new Date()), shift = (n) => new Date(Date.parse(today) + n * 864e5).toISOString().slice(0, 10);
   const t = (n, hm) => `${shift(n)}T${hm}:00+07:00`;
@@ -453,11 +822,14 @@ function demoData(action, x) {
       items: [
         it(1, "task", "Gửi hồ sơ cho kế toán", t(-2, "08:00"), { priority: "high" }), it(2, "event", "Đi ngân hàng", t(0, "08:00")),
         it(3, "reminder", "Đóng tiền mạng", t(0, "19:00"), { repeat: "monthly", tag: "hóa đơn" }), it(4, "task", "Mua quà sinh nhật", t(0, "17:30"), { status: "done" }),
+        it(7, "note", "Wifi nhà ngoại: hỏi lại dì Ba, đổi từ tháng trước", null, { created_at: t(-1, "20:00"), tag: "gia đình" }),
+        it(8, "note", "Ý tưởng: mở lớp tiếng Trung buổi tối\n- 10 người mỗi lớp\n- Học thử buổi đầu", null, { created_at: t(-6, "09:00"), tag: "ý tưởng", priority: "high" }),
+        it(9, "note", "Sách muốn đọc: Đắc nhân tâm, Nhà giả kim", null, { created_at: t(-9, "21:00"), tag: "sách" }),
         it(5, "event", "Họp phụ huynh ở trường, nhớ mang theo sổ liên lạc và học bạ", t(3, "14:00")), it(6, "task", "Làm kệ sách phòng khách", null),
       ],
       habits: [
-        { id: 1, name: "Đọc sách", target: 20, unit: "phút", amount: 10, planned: true, done: false, streak: 5, best: 12, hit: 24, total: 29, week: wk("ddddddt") },
-        { id: 2, name: "Tập thể dục", target: null, unit: null, amount: null, planned: true, done: true, streak: 2, best: 4, hit: 8, total: 13, week: wk("domodod") },
+        { id: 1, name: "Đọc sách", target: 20, unit: "phút", weekdays: "1234567", amount: 10, planned: true, done: false, streak: 5, best: 12, hit: 24, total: 29, week: wk("ddddddt") },
+        { id: 2, name: "Tập thể dục", target: null, unit: null, weekdays: "135", amount: null, planned: true, done: true, streak: 2, best: 4, hit: 8, total: 13, week: wk("domodod") },
       ],
     };
   }
@@ -466,17 +838,55 @@ function demoData(action, x) {
   if (action === "item_open") f(sample.items).status = "open";
   if (action === "habit_done") { const s = f(sample.habits); s.done = true; s.amount = null; s.week[6].state = "done"; }
   if (action === "habit_undo") { const s = f(sample.habits); s.done = false; s.amount = x.amount ?? null; s.week[6].state = "todo"; }
-  const month = x.month || data?.money.month || today.slice(0, 7), txs = [];
-  const add = (d, amount, category, note, direction) => {
-    const day = `${month}-${String(d).padStart(2, "0")}`;
-    if (day <= today) txs.unshift({ id: txs.length + 1, direction: direction || "out", amount, category, note, day });
+  const v = x.value || {}, iso = (s) => s ? s + ":00+07:00" : null;
+  if (action === "item_save") {
+    const w = v.kind === "note" ? v : { ...v, due_at: iso(v.due_at), remind_at: iso(v.remind_at), at: iso(v.due_at) };
+    if (x.id) Object.assign(f(sample.items), w);
+    else sample.items.push({ id: ++demoId, status: "open", priority: "normal", repeat: "none", at: null, created_at: new Date().toISOString(), ...w });
+  }
+  if (action === "item_delete") { const i = f(sample.items); i.old = i.status; i.status = "deleted"; }
+  if (action === "item_restore") { const i = f(sample.items); i.status = i.old; }
+  if (action === "habit_save") {
+    const w = { ...v, ...(v.target !== undefined ? { target: v.target || null } : {}) };
+    if (v.today_amount !== undefined) { const s = f(sample.habits); w.amount = v.today_amount; w.done = v.today_amount >= s.target; s.week[6].state = w.done ? "done" : "todo"; }
+    if (x.id) Object.assign(f(sample.habits), w);
+    else sample.habits.push({ id: ++demoId, amount: null, planned: true, done: false, streak: 0, best: 0, hit: 0, total: 0, week: [..."nnnnnnt"].map((c, n) => ({ d: shift(n - 6), state: c === "t" ? "todo" : "none" })), ...w });
+  }
+  const month = x.month || data?.money.month || today.slice(0, 7);
+  const fill = (m) => {
+    if (months[m]) return;
+    months[m] = [];
+    const add = (d, amount, category, note, direction) => {
+      const day = `${m}-${String(d).padStart(2, "0")}`;
+      if (day <= today) months[m].push({ id: ++demoId, direction: direction || "out", amount, category, note, day });
+    };
+    add(1, 12000000, "lương", "Lương tháng", "in"); add(1, 3500000, "nhà cửa", "Tiền nhà"); add(2, 35000, "ăn uống", "Ăn sáng"); add(3, 80000, "đi lại", "Đổ xăng");
+    add(5, 420000, "mua sắm", "Áo khoác"); add(7, 250000, "hóa đơn", "Tiền mạng"); add(9, 610000, "ăn uống", "Ăn tối gia đình"); add(12, 180000, "sức khỏe", "Thuốc cảm");
+    add(15, 95000, "ăn uống", "Cà phê với bạn"); add(18, 320000, "giải trí", "Xem phim"); add(20, 145000, "ăn uống", "Đi chợ"); add(21, 35000, "ăn uống", "Ăn sáng");
   };
-  add(1, 12000000, "lương", "Lương tháng", "in"); add(1, 3500000, "nhà cửa", "Tiền nhà"); add(2, 35000, "ăn uống", "Ăn sáng"); add(3, 80000, "đi lại", "Đổ xăng");
-  add(5, 420000, "mua sắm", "Áo khoác"); add(7, 250000, "hóa đơn", "Tiền mạng"); add(9, 610000, "ăn uống", "Ăn tối gia đình"); add(12, 180000, "sức khỏe", "Thuốc cảm");
-  add(15, 95000, "ăn uống", "Cà phê với bạn"); add(18, 320000, "giải trí", "Xem phim"); add(20, 145000, "ăn uống", "Đi chợ"); add(21, 35000, "ăn uống", "Ăn sáng");
+  fill(month);
+  const all = Object.values(months).flat();
+  if (action === "tx_save") {
+    const to = v.date.slice(0, 7), w = { direction: v.direction, amount: v.amount, category: v.category, note: v.note, day: v.date };
+    fill(to);
+    if (x.id) { const o = f(all), m = o.day.slice(0, 7); months[m] = months[m].filter((e) => e !== o); }
+    months[to].push({ id: x.id || ++demoId, ...w });
+  }
+  if (action === "tx_delete") f(all).off = true;
+  if (action === "tx_restore") f(all).off = false;
+  const live = sample.items.filter((i) => i.status !== "deleted");
+  if (action === "search") {
+    const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/đ/g, "d"), ws = plain(x.q).split(/\s+/).filter(Boolean);
+    const hit = (s) => ws.every((w) => plain(s).includes(w));
+    return { items: live.filter((i) => hit(i.content + " " + (i.tag || ""))), txs: all.filter((e) => !e.off && hit(e.note + " " + e.category)) };
+  }
+  const txs = months[month].filter((e) => !e.off).sort((a, b) => a.day === b.day ? b.id - a.id : b.day < a.day ? -1 : 1);
   const out = txs.filter((e) => e.direction === "out"), sum = (l) => l.reduce((s, e) => s + e.amount, 0);
   const by = (k) => [...new Set(out.map((e) => e[k]))].map((v) => ({ v, l: out.filter((e) => e[k] === v) }));
-  return { today, ...sample, money: {
+  return { today,
+    items: live.filter((i) => i.kind !== "note").sort((a, b) => new Date(a.at || "9999") - new Date(b.at || "9999")),
+    notes: live.filter((i) => i.kind === "note").sort((a, b) => (b.priority === "high") - (a.priority === "high") || new Date(b.created_at) - new Date(a.created_at)),
+    habits: sample.habits.filter((s) => s.active !== false), stopped: sample.habits.filter((s) => s.active === false), money: {
     month, in: sum(txs) - sum(out), out: sum(out), today: sum(out.filter((e) => e.day === today)), txs,
     cats: by("category").map((g) => ({ name: g.v, total: sum(g.l), n: g.l.length })).sort((a, b) => b.total - a.total),
     days: by("day").map((g) => ({ day: g.v, total: sum(g.l) })),
@@ -485,20 +895,20 @@ function demoData(action, x) {
 
 // ---------- Khởi động ----------
 function theme() {
-  const dark = app?.initData ? app.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = inTelegram ?app.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.theme = dark ? "dark" : "light";
 }
 theme();
 app?.onEvent?.("themeChanged", theme);
 app?.ready?.();
 app?.expand?.();
-if (demo || (app?.initData && /^[a-z0-9]{20}$/.test(ref))) {
-  call("load");
-  // Quay lại trang sau khi nhắn bot thì tải số liệu mới.
-  if (!demo) document.addEventListener("visibilitychange", () => { if (!document.hidden && data) call("load"); });
-} else {
-  stop("Trang này chỉ mở được từ Telegram. Vào khung chat với trợ lý rồi bấm nút “Mở trang” cạnh ô nhập tin nhé.");
-}
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", theme);
+if (demo) call("load");
+else if (!REF.test(ref)) stop("Địa chỉ này chưa đủ. Nhắn /web cho trợ lý trong Telegram để lấy địa chỉ của bạn nhé.");
+else if (inTelegram || session) call("load");
+else loginPage();
+// Quay lại trang sau khi nhắn bot thì tải số liệu mới.
+if (!demo) document.addEventListener("visibilitychange", () => { if (!document.hidden && data) call("load", { quiet: true }); });
 </script>
 </body>
 </html>
