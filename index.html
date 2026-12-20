@@ -214,7 +214,14 @@ main.busy .tick { opacity: .55; }
 .cell.sel { border-color: var(--brand); }
 .cell.drop { background: var(--wash); border: 1.5px dashed var(--brand); }
 .no { align-self: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 9px; font-size: 13px; font-weight: 600; }
+.no.feast { color: var(--bad); }
 .cell.now .no { background: var(--brand); color: #fff; }
+.num2 { display: flex; flex-direction: column; align-items: center; }
+.num2 small { font-size: 10.5px; line-height: 1.2; color: var(--ink2); }
+.num2 small.full { color: var(--bad); font-weight: 600; }
+.fest { display: none; color: var(--bad); font-size: 12px; font-weight: 600; line-height: 1.3; }
+.fest.show, .cal.week .fest { display: block; }
+.cal.week .num2 { flex-direction: row; justify-content: space-between; }
 .ev { display: block; width: 100%; min-width: 0; text-align: left; padding: 0; height: 5px; border-radius: 3px; font-size: 0; background: var(--c); pointer-events: none; }
 .ev.off { opacity: .45; }
 .more { display: none; }
@@ -274,7 +281,9 @@ main.busy .tick { opacity: .55; }
   .split2.side1 { grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
   .cal { gap: 6px; }
   .cell { min-height: 112px; padding: 6px; }
-  .cell .no { align-self: flex-start; }
+  .num2 { flex-direction: row; justify-content: space-between; }
+  .num2 small { font-size: 12px; padding-right: 3px; }
+  .fest { display: block; padding: 0 4px; }
   .ev { height: auto; padding: 3px 7px; font-size: 12.5px; line-height: 1.4; color: var(--ink); border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 17%, transparent); border-radius: 7px; pointer-events: auto; }
   .cal:not(.week) .ev { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ev:hover { background: color-mix(in srgb, var(--c) 30%, transparent); }
@@ -371,7 +380,76 @@ const addDay = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice
 const weekday = (d) => (new Date(d).getUTCDay() + 6) % 7; // 0 là thứ hai
 const daysIn = (m) => Number(addDay(addMonth(m, 1) + "-01", -1).slice(8));
 const dm = (d) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}`;
-const REPEAT = { daily: "lặp hằng ngày", weekly: "lặp hằng tuần", monthly: "lặp hằng tháng", yearly: "lặp hằng năm" };
+const REPEAT = { daily: "lặp hằng ngày", weekly: "lặp hằng tuần", monthly: "lặp hằng tháng", yearly: "lặp hằng năm", lunar_monthly: "lặp hằng tháng âm lịch", lunar_yearly: "lặp hằng năm âm lịch" };
+
+// ---------- Âm lịch Việt Nam ----------
+// Thuật toán của Hồ Ngọc Đức, tính theo giờ Việt Nam. Bot (index.ts) có cùng đoạn này, sửa thì sửa cả hai nơi.
+const sind = (x) => Math.sin(x * Math.PI / 180);
+function newMoon(k) {
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T;
+  const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3, P = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3, F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+  const jd = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3 + 0.00033 * sind(166.56 + 132.87 * T - 0.009173 * T2);
+  const c = (0.1734 - 0.000393 * T) * sind(M) + 0.0021 * sind(2 * M) - 0.4068 * sind(P) + 0.0161 * sind(2 * P) - 0.0004 * sind(3 * P) + 0.0104 * sind(2 * F) - 0.0051 * sind(M + P)
+    - 0.0074 * sind(M - P) + 0.0004 * sind(2 * F + M) - 0.0004 * sind(2 * F - M) - 0.0006 * sind(2 * F + P) + 0.001 * sind(2 * F - P) + 0.0005 * sind(2 * P + M);
+  return Math.floor(jd + c - (-0.000278 + 0.000265 * T + 0.000262 * T2) + 0.5 + 7 / 24);
+}
+function sunArc(jdn) {
+  const T = (jdn - 2451545.5 - 7 / 24) / 36525, T2 = T * T, M = 357.5291 + 35999.0503 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+  const L = 280.46645 + 36000.76983 * T + 0.0003032 * T2 + (1.9146 - 0.004817 * T - 0.000014 * T2) * sind(M) + (0.019993 - 0.000101 * T) * sind(2 * M) + 0.00029 * sind(3 * M);
+  return Math.floor((L - 360 * Math.floor(L / 360)) / 30);
+}
+const jdOf = (d) => Math.round(Date.parse(d) / 864e5) + 2440588;
+function month11(y) {
+  const k = Math.floor((jdOf(`${y}-12-31`) - 2415021) / 29.530588853), nm = newMoon(k);
+  return sunArc(nm) >= 9 ? newMoon(k - 1) : nm;
+}
+const lunarSeen = new Map();
+function lunar(d) {
+  if (lunarSeen.has(d)) return lunarSeen.get(d);
+  const jd = jdOf(d), y = Number(d.slice(0, 4)), k = Math.floor((jd - 2415021.076998695) / 29.530588853);
+  let start = newMoon(k + 1);
+  if (start > jd) start = newMoon(k);
+  let a = month11(y), b = a, year = y;
+  if (a >= start) a = month11(y - 1); else { year = y + 1; b = month11(y + 1); }
+  const diff = Math.floor((start - a) / 29);
+  let month = diff + 11, leap = false;
+  if (b - a > 365) {
+    const k11 = Math.floor((a - 2415021.076998695) / 29.530588853 + 0.5);
+    let i = 1, last, arc = sunArc(newMoon(k11 + 1));
+    do { last = arc; i++; arc = sunArc(newMoon(k11 + i)); } while (arc !== last && i < 14);
+    if (diff >= i - 1) { month = diff + 10; leap = diff === i - 1; }
+  }
+  if (month > 12) month -= 12;
+  if (month >= 11 && diff < 4) year--;
+  const r = { day: jd - start + 1, month, year, leap };
+  lunarSeen.set(d, r);
+  return r;
+}
+// Ngày d có ứng với ngày âm này không. Tháng thiếu không có 30 thì tính 29; lặp hằng năm thì bỏ qua tháng nhuận.
+function isLunar(d, day, month) {
+  const l = lunar(d);
+  if (month !== null && (l.month !== month || l.leap)) return false;
+  return l.day === day || (day === 30 && l.day === 29 && lunar(addDay(d, 1)).day === 1);
+}
+function nextLunar(from, day, month) {
+  for (let n = 0, d = from; n < 800; n++, d = addDay(d, 1)) if (isLunar(d, day, month)) return d;
+  return "";
+}
+const FEASTS = {
+  "1/1": "Mùng 1 Tết", "2/1": "Mùng 2 Tết", "3/1": "Mùng 3 Tết", "15/1": "Rằm tháng Giêng", "3/3": "Tết Hàn thực", "10/3": "Giỗ Tổ Hùng Vương", "15/4": "Lễ Phật đản",
+  "5/5": "Tết Đoan ngọ", "15/7": "Lễ Vu Lan", "15/8": "Tết Trung thu", "23/12": "Ông Công ông Táo",
+};
+const DAYS = {
+  "01-01": "Tết Dương lịch", "02-14": "Lễ Tình nhân", "03-08": "Quốc tế Phụ nữ", "04-30": "Ngày Giải phóng miền Nam", "05-01": "Quốc tế Lao động", "06-01": "Quốc tế Thiếu nhi",
+  "09-02": "Quốc khánh", "10-20": "Phụ nữ Việt Nam", "11-20": "Nhà giáo Việt Nam", "12-25": "Giáng sinh",
+};
+function feast(d) {
+  const l = lunar(d), n = lunar(addDay(d, 1));
+  const a = n.day === 1 && n.month === 1 && !n.leap ? "Giao thừa" : l.leap ? "" : FEASTS[`${l.day}/${l.month}`];
+  return [a, DAYS[d.slice(5)]].filter(Boolean).join(", ");
+}
+const lunarShort = (d) => { const l = lunar(d); return `${l.day}/${l.month}${l.leap ? " nhuận" : ""}`; };
+const lunarYear = (y) => ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"][(y + 6) % 10] + " " + ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"][(y + 8) % 12];
 
 let toastTimer;
 function toast(msg, label, fn) {
@@ -584,6 +662,7 @@ function onDay(i, d) {
   if (d < b) return false;
   if (i.repeat === "daily") return true;
   if (i.repeat === "weekly") return Math.round((Date.parse(d) - Date.parse(b)) / 864e5) % 7 === 0;
+  if (i.repeat.startsWith("lunar")) return isLunar(d, lunar(b).day, i.repeat === "lunar_yearly" ? lunar(b).month : null);
   return Number(d.slice(8)) === Math.min(Number(b.slice(8)), daysIn(d.slice(0, 7))) && (i.repeat === "monthly" || d.slice(5, 7) === b.slice(5, 7));
 }
 const dayItems = (d) => cal.items.filter((i) => onDay(i, d)).sort((a, b) => hour(a.at) < hour(b.at) ? -1 : 1);
@@ -622,16 +701,23 @@ function drawCal() {
       onclick: () => { const other = day.slice(0, 7) !== m && !week; cal.day = day; if (other) render(); else drawCal(); },
       ondragover: (ev) => { if (dragged) { ev.preventDefault(); cell.classList.add("drop"); } }, ondragleave: () => cell.classList.remove("drop"),
       ondrop: (ev) => { ev.preventDefault(); cell.classList.remove("drop"); if (dragged) moveTo(dragged, day); dragged = null; },
-    }, h("button", { class: "no", "aria-label": `${dayName(d, true)}, ${list.length} mục` }, week && innerWidth < 900 ? dayName(d) : String(Number(d.slice(8)))),
+    }, h("div", { class: "num2" }, h("button", { class: "no" + (feast(d) ? " feast" : ""), "aria-label": `${dayName(d, true)}, âm lịch ${lunarShort(d)}${feast(d) ? ", " + feast(d) : ""}, ${list.length} mục` }, week && innerWidth < 900 ? dayName(d) : String(Number(d.slice(8)))),
+      h("small", { class: [1, 15].includes(lunar(d).day) && "full", "aria-hidden": "true" }, week && innerWidth < 900 ? lunarShort(d) + " âm" : lunar(d).day === 1 || d === from ? lunarShort(d).replace(" nhuận", "n") : lunar(d).day)),
+      feast(d) && h("span", { class: "fest" }, feast(d)),
       list.slice(0, max).map(eventChip), list.length > max && h("span", { class: "more" }, `+${list.length - max} mục nữa`));
     cells.push(cell);
   }
   box.className = "cal" + (week ? " week" : "");
   box.replaceChildren(...DOWS.map((t) => h("div", { class: "dow" }, t)), ...cells);
   const list = dayItems(cal.day), undated = data.items.filter((i) => !i.at && i.status !== "done" && i.status !== "paused");
+  const l = lunar(cal.day), coming = [];
+  for (let n = 1; n < 400 && coming.length < 4; n++) { const d = addDay(data.today, n); if (feast(d)) coming.push([d, n]); }
   $("calside").replaceChildren(
-    card(cap(dayName(cal.day, true)), count(list.length), list.length ? list.map((i) => itemRow(i)) : empty("Ngày này đang trống."),
+    card(cap(dayName(cal.day, true)), count(list.length), h("div", { class: "sub" }, `Âm lịch: ngày ${l.day} tháng ${l.month}${l.leap ? " nhuận" : ""}, năm ${lunarYear(l.year)}`),
+      feast(cal.day) && h("div", { class: "fest show" }, feast(cal.day)), list.length ? list.map((i) => itemRow(i)) : empty("Ngày này đang trống."),
       h("button", { class: "plain", style: { width: "100%", "margin-top": "8px" }, onclick: () => edit("item", null, cal.day) }, "Thêm vào ngày này")),
+    card("Dịp lễ sắp tới", null, coming.map(([d, n]) => h("div", { class: "row" }, h("button", { class: "open", onclick: () => { cal.day = d; render(); } },
+      h("span", { class: "body" }, h("span", { class: "name" }, feast(d)), h("div", { class: "sub" }, `${dayName(d)}/${d.slice(0, 4)} · ${lunarShort(d)} âm`)), h("span", { class: "sub num" }, n === 1 ? "ngày mai" : `còn ${n} ngày`))))),
     ...(undated.length ? [card("Chưa có ngày", count(undated.length), innerWidth >= 900 && empty("Kéo việc thả vào lịch để chọn ngày."), undated.map((i) => h("div", dragProps(i), itemRow(i))))] : []));
 }
 async function loadCal() {
@@ -743,7 +829,7 @@ const pages = {
     return [
       h("div", { class: "top" }, h("div", {},
         h("div", { class: "hi" }, (hr < 11 ? "Chào buổi sáng" : hr < 13 ? "Chào buổi trưa" : hr < 18 ? "Chào buổi chiều" : "Chào buổi tối") + (who ? ", " + who : "") + " 👋"),
-        h("h1", {}, "Hôm nay"), h("div", { class: "when" }, dayName(data.today, true))), acts()),
+        h("h1", {}, "Hôm nay"), h("div", { class: "when" }, `${dayName(data.today, true)} · ${lunarShort(data.today)} âm lịch${feast(data.today) ? " · " + feast(data.today) : ""}`)), acts()),
       h("div", { class: "grid wide" },
         h("div", { class: "stack" },
           card("Tiến độ hôm nay", null,
@@ -961,17 +1047,27 @@ const forms = {
     const remind = choose(presets, i ? off ?? "" : 0);
     const kind = choose([["task", "Việc cần làm"], ["event", "Lịch hẹn"], ["reminder", "Nhắc nhở"]], i?.kind || "task", { onchange: () => { if (!i) remind.value = kind.value === "event" ? "30" : "0"; } });
     const date = h("input", { type: "date", value: old.slice(0, 10) || day || "" }), time = h("input", { type: "time", value: old.slice(11) || "08:00" });
-    const repeat = choose([["none", "Không lặp"], ["daily", "Hằng ngày"], ["weekly", "Hằng tuần"], ["monthly", "Hằng tháng"], ["yearly", "Hằng năm"]], i?.repeat || "none");
+    const repeat = choose([["none", "Không lặp"], ["daily", "Hằng ngày"], ["weekly", "Hằng tuần"], ["monthly", "Hằng tháng"], ["yearly", "Hằng năm"], ["lunar_monthly", "Hằng tháng, âm lịch"], ["lunar_yearly", "Hằng năm, âm lịch (giỗ)"]], i?.repeat || "none");
+    // Ngày dương và ngày âm đi đôi: sửa ô này thì ô kia đổi theo.
+    const moon = h("input", { placeholder: "12/3", autocomplete: "off", inputmode: "text", oninput: () => {
+      const m = moon.value.trim().match(/^(\d{1,2})\s*[/.\- ]\s*(\d{1,2})$/), d = m && +m[1] >= 1 && +m[1] <= 30 && +m[2] >= 1 && +m[2] <= 12 && nextLunar(data.today, +m[1], +m[2]);
+      date.value = d || "";
+      tip.textContent = d ? `Lần tới: ${dayName(d)}/${d.slice(0, 4)}` : moon.value ? "Gõ ngày/tháng, ví dụ 12/3" : "";
+    } }), tip = h("small", {});
+    const toMoon = () => { moon.value = date.value ? lunarShort(date.value) : ""; tip.textContent = ""; };
+    date.addEventListener("change", toMoon);
+    toMoon();
     const pri = choose([["normal", "Bình thường"], ["high", "Cao"], ["low", "Thấp"]], i?.priority || "normal");
     const tag = h("input", { value: i?.tag || "", maxlength: 60, placeholder: "công việc, gia đình…" });
     const status = i && choose([["open", "Chưa làm"], ["doing", "Đang làm"], ["paused", "Tạm hoãn"], ["done", "Xong"]], i.status);
     const two = (...k) => h("div", { class: "two" }, ...k);
     return {
       body: [field("Nội dung", text), two(field("Loại", kind), status ? field("Trạng thái", status) : field("Ưu tiên", pri)),
-        two(field("Ngày", date), field("Giờ", time)), two(field("Bot nhắc", remind), field("Lặp lại", repeat)),
+        two(field("Ngày dương", date), field("Ngày âm", moon, tip)), two(field("Giờ", time), field("Bot nhắc", remind)), field("Lặp lại", repeat),
         status ? two(field("Ưu tiên", pri), field("Nhãn", tag)) : field("Nhãn", tag)],
       save() {
         if (!text.value.trim()) bad("Bạn chưa nhập nội dung.");
+        if (moon.value.trim() && !date.value) bad("Ngày âm chưa đúng. Gõ ngày/tháng, ví dụ 12/3.");
         const v = { kind: kind.value, content: text.value.trim(), tag: tag.value.trim() || null, priority: pri.value, repeat: repeat.value, due_at: "", remind_at: "" };
         if (status) v.status = status.value;
         if (date.value) {
@@ -1258,6 +1354,7 @@ function demoData(action, x) {
         it(5, "event", "Họp phụ huynh ở trường, nhớ mang theo sổ liên lạc và học bạ", t(3, "14:00")), it(6, "task", "Làm kệ sách phòng khách", null),
         it(10, "event", "Dạy lớp tối", t(1, "19:00"), { repeat: "weekly", since: t(-48, "19:00") }), it(11, "event", "Dạy lớp sáng", t(4, "08:30"), { repeat: "weekly", since: t(-45, "08:30") }),
         it(12, "task", "In tài liệu cho lớp", t(2, "10:00")), it(13, "event", "Đám cưới bạn", t(6, "11:00")),
+        it(14, "event", "Giỗ ông nội", nextLunar(shift(8), 25, 11) + "T08:00:00+07:00", { repeat: "lunar_yearly", tag: "gia đình" }),
       ],
       habits: [
         { id: 1, name: "Đọc sách", target: 20, unit: "phút", weekdays: "1234567", amount: 10, planned: true, done: false, streak: 5, best: 12, hit: 24, total: 29, week: wk("ddddddt") },
