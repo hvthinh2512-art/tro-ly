@@ -5,83 +5,158 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; connect-src https://*.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://*.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Trợ lý cá nhân</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root {
   color-scheme: light;
-  --page: #f9f9f9; --card: #ffffff; --ink: #191919; --ink2: #666666; --line: #e7e7e7; --axis: #c2c2c2;
-  --series: #257de0; --wash: #e9f2fd; --good: #006c10; --bad: #b92c2d;
+  --bg: radial-gradient(60vmax 50vmax at 100% 0%, #cdc3e6 0%, transparent 70%), radial-gradient(55vmax 45vmax at 15% 5%, #e6edd2 0%, transparent 70%), radial-gradient(70vmax 60vmax at 0% 100%, #c3e6e2 0%, transparent 70%), #b4d6d8;
+  --card: rgba(246, 252, 251, .74); --edge: rgba(255, 255, 255, .8); --shade: 0 8px 24px rgba(24, 78, 84, .10);
+  --ink: #16363a; --ink2: #47666a; --line: rgba(22, 80, 86, .13); --axis: #82a4a7;
+  --brand: #0c7379; --brand2: #0b5d68; --text-brand: #0a666c; --wash: rgba(12, 115, 121, .12); --bar: #0c8288; --rest: rgba(12, 115, 121, .18);
+  --bad: #b3304f; --pink: #ea6f8e; --good: #0a6b3c; --nav: rgba(240, 250, 249, .88);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0b0b; --card: #191919; --ink: #efefef; --ink2: #9c9c9c; --line: #303030; --axis: #474747;
-  --series: #338ced; --wash: #17293d; --good: #53c556; --bad: #f08a8a;
+  --bg: radial-gradient(60vmax 50vmax at 100% 0%, #3a3360 0%, transparent 70%), radial-gradient(70vmax 60vmax at 0% 100%, #0e4448 0%, transparent 70%), #0c2327;
+  --card: rgba(190, 235, 235, .09); --edge: rgba(255, 255, 255, .10); --shade: 0 8px 24px rgba(0, 0, 0, .22);
+  --ink: #e9f5f4; --ink2: #a5c3c4; --line: rgba(220, 245, 245, .13); --axis: #62868a;
+  --brand: #0f7d83; --brand2: #0a5963; --text-brand: #6fd0d1; --wash: rgba(111, 208, 209, .14); --bar: #3fb3b5; --rest: rgba(111, 208, 209, .18);
+  --bad: #ff9db0; --pink: #ea6f8e; --good: #7fdcab; --nav: rgba(14, 42, 46, .92);
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 640px; margin: 0 auto; padding: 20px 16px calc(96px + env(safe-area-inset-bottom)); }
-h1 { font-size: 24px; line-height: 1.2; margin: 0 0 20px; text-wrap: balance; }
-h2 { font-size: 16px; margin: 28px 0 8px; }
-h2 small { font-weight: 400; color: var(--ink2); font-size: 14px; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-button:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; }
-.list { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
-.row { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 12px 14px; min-height: 48px; }
-.row + .row, .row + .day, .day + .row { border-top: 1px solid var(--line); }
-.row .body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.row .sub { color: var(--ink2); font-size: 14px; }
-.row .sub.late { color: var(--bad); }
-.row.done .name { text-decoration: line-through; color: var(--ink2); }
-.tick { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--axis); display: grid; place-items: center; }
-.tick.on { background: var(--series); border-color: var(--series); }
-.tick.on::after { content: ""; width: 9px; height: 5px; border: solid #fff; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
-.tick.none { border-color: transparent; }
-.amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.amt.in { color: var(--good); }
-.empty { color: var(--ink2); padding: 14px; }
-.day { display: flex; justify-content: space-between; padding: 10px 14px 6px; color: var(--ink2); font-size: 14px; }
-.figures { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0 0 8px; }
-.figures div span { display: block; color: var(--ink2); font-size: 14px; }
-.figures div b { font-size: 22px; font-weight: 600; }
-.figures .main b { font-size: 32px; line-height: 1.2; }
-.month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.month h1 { margin: 0; }
-.month button { width: 44px; height: 44px; border-radius: 50%; font-size: 22px; }
-.month button:disabled { opacity: .3; cursor: default; }
-.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-.bar { padding: 6px 0; }
-.bar .top { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
-.bar .fill { height: 10px; border-radius: 0 4px 4px 0; background: var(--series); margin-top: 4px; min-width: 2px; }
-.cols { position: relative; height: 120px; display: flex; gap: 2px; align-items: stretch; border-bottom: 1px solid var(--axis); }
-.cols button { flex: 1; min-width: 0; padding: 0; display: flex; align-items: flex-end; border-radius: 4px 4px 0 0; }
-.cols i { display: block; width: 100%; max-width: 24px; margin: 0 auto; background: var(--series); border-radius: 4px 4px 0 0; }
-.cols button:hover, .cols button.sel { background: var(--wash); }
-.ticks { display: flex; justify-content: space-between; color: var(--ink2); font-size: 13px; margin-top: 4px; }
-.read { min-height: 22px; margin-bottom: 8px; font-size: 15px; }
+html { background: #b4d6d8; }
+html[data-theme="dark"] { background: #0c2327; }
+body { margin: 0; color: var(--ink); font: 15px/1.5 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--bg); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+svg { display: block; }
+main { max-width: 560px; margin: 0 auto; padding: 18px 14px calc(112px + env(safe-area-inset-bottom)); }
+h1 { font-size: 27px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+h2 { font-size: 16px; font-weight: 600; margin: 0; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 4px 18px; }
+.top .hi { color: var(--text-brand); font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+.top .when { color: var(--ink2); font-size: 14px; margin-top: 2px; }
+.face { flex: none; width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 700; font-size: 19px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.card { background: var(--card); border: 1px solid var(--edge); border-radius: 20px; box-shadow: var(--shade); padding: 16px; min-width: 0; }
+.card > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.card > header .count { min-width: 26px; padding: 1px 8px; border-radius: 99px; background: var(--wash); color: var(--text-brand); text-align: center; font-size: 13px; font-weight: 600; }
+.link { color: var(--text-brand); font-weight: 600; font-size: 13px; padding: 8px; margin: -8px; }
+
+.split { display: flex; gap: 3px; height: 10px; margin: 12px 0 14px; }
+.split i { border-radius: 5px; min-width: 6px; transition: flex-grow .4s; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); }
+.trio div + div { border-left: 1px solid var(--line); padding-left: 14px; }
+.trio b { display: block; font-size: 23px; font-weight: 600; line-height: 1.25; }
+.trio span { color: var(--ink2); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.trio span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile { padding: 14px; text-align: left; }
+.tile .chip { margin-bottom: 10px; }
+.tile span:not(.chip) { display: block; color: var(--ink2); font-size: 13px; }
+.tile b { display: block; font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.chip { flex: none; width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: var(--c, var(--brand)); font-size: 18px; }
+.chip.soft { background: color-mix(in srgb, var(--c) 22%, transparent); }
+
+.banner { position: relative; overflow: hidden; border-radius: 20px; padding: 18px 124px 18px 18px; min-height: 148px; color: #fff; background: linear-gradient(120deg, var(--brand), var(--brand2)); box-shadow: var(--shade); }
+.banner small { font-size: 13px; opacity: .9; }
+.banner strong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 18px; line-height: 1.3; font-weight: 600; margin: 4px 0 12px; overflow-wrap: anywhere; }
+.banner button { background: #eefaf8; color: #0a5f66; border-radius: 12px; padding: 9px 16px; font-weight: 600; font-size: 14px; }
+.banner svg { position: absolute; right: -4px; bottom: -6px; width: 136px; }
+
+.row { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 11px 0; min-height: 50px; }
+.row + .row, .day + .row { border-top: 1px solid var(--line); }
+.card > .row:last-child { padding-bottom: 2px; }
+.body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.name { font-weight: 500; }
+.sub { color: var(--ink2); font-size: 13px; }
+.sub.late { color: var(--bad); }
+.done .name { text-decoration: line-through; color: var(--ink2); }
+.tick { flex: none; width: 26px; height: 26px; border-radius: 9px; border: 2px solid var(--axis); display: grid; place-items: center; color: transparent; }
+.tick.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tick.loop { border: 0; background: var(--wash); color: var(--text-brand); }
+.tick svg { width: 16px; height: 16px; }
+.empty { color: var(--ink2); font-size: 14px; margin: 4px 0; }
+
+.month { display: flex; align-items: center; justify-content: space-between; margin: 0 0 16px; }
+.month button { width: 44px; height: 44px; border-radius: 15px; background: var(--card); border: 1px solid var(--edge); display: grid; place-items: center; }
+.month button:disabled { opacity: .4; cursor: default; }
+.month svg { width: 20px; }
+.hero { color: #fff; background: linear-gradient(125deg, var(--brand), var(--brand2)); border-color: transparent; padding: 20px; }
+.hero > span { opacity: .9; }
+.hero > b { display: block; font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+.hero div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.hero p { margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .13); font-size: 13px; }
+.hero p b { display: block; font-size: 16px; font-weight: 600; }
+.donut { position: relative; width: 176px; margin: 6px auto 12px; }
+.donut div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-size: 13px; color: var(--ink2); }
+.donut b { font-size: 17px; font-weight: 600; color: var(--ink); }
+.cat { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.cat .pct { color: var(--ink2); font-size: 13px; text-align: right; }
+.read { min-height: 22px; font-size: 14px; margin-bottom: 8px; }
 .read span { color: var(--ink2); }
-.habit { padding: 4px 14px 14px 48px; display: flex; gap: 6px; }
-.habit div { flex: 1; max-width: 44px; text-align: center; font-size: 12px; color: var(--ink2); }
-.habit i { display: grid; place-items: center; height: 24px; border-radius: 6px; margin-bottom: 2px; border: 1px solid var(--axis); font-style: normal; font-size: 13px; }
-.habit i.done { background: var(--series); border-color: var(--series); color: #fff; }
-.habit i.off, .habit i.none { border-color: transparent; }
-.hb + .hb { border-top: 1px solid var(--line); }
-nav { position: fixed; inset: auto 0 0; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-nav div { max-width: 640px; margin: 0 auto; display: flex; }
-nav button { flex: 1; padding: 14px 4px; font-size: 15px; color: var(--ink2); border-top: 2px solid transparent; margin-top: -1px; }
-nav button[aria-current] { color: var(--ink); font-weight: 600; border-top-color: var(--series); }
-.note { text-align: center; color: var(--ink2); padding: 30vh 24px 0; }
-.note button { margin-top: 12px; padding: 10px 18px; border-radius: 10px; background: var(--series); color: #fff; }
-.sample { background: var(--wash); border-radius: 10px; padding: 8px 14px; margin-bottom: 16px; font-size: 14px; }
-#toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: 90vw; background: var(--ink); color: var(--page); padding: 10px 16px; border-radius: 10px; font-size: 15px; }
+.cols { height: 120px; display: flex; gap: 2px; border-bottom: 1px solid var(--axis); }
+.cols button { flex: 1; min-width: 0; padding: 0; display: flex; align-items: flex-end; border-radius: 4px 4px 0 0; }
+.cols i { display: block; width: 100%; max-width: 20px; margin: 0 auto; background: var(--bar); border-radius: 4px 4px 0 0; }
+.cols button:hover, .cols .sel { background: var(--wash); }
+.ticks { display: flex; justify-content: space-between; color: var(--ink2); font-size: 13px; margin-top: 4px; }
+.day { display: flex; justify-content: space-between; padding: 14px 0 4px; color: var(--ink2); font-size: 13px; font-weight: 500; }
+.in { color: var(--good); }
+
+.habit .row { padding: 0; }
+.flame { flex: none; padding: 5px 10px; border-radius: 12px; background: color-mix(in srgb, #f08a3c 20%, transparent); font-weight: 600; font-size: 14px; }
+.meter { height: 8px; border-radius: 4px; background: var(--rest); margin: 14px 0 0; overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 4px; background: var(--bar); }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 14px 0 12px; }
+.week div { text-align: center; font-size: 12px; color: var(--ink2); }
+.week i { display: grid; place-items: center; height: 34px; border-radius: 11px; margin-bottom: 4px; border: 1.5px solid var(--axis); font-style: normal; }
+.week i.done { background: var(--brand); border-color: var(--brand); color: #fff; }
+.week i.off, .week i.none { border-color: transparent; background: var(--wash); }
+.week i svg { width: 16px; }
+
+nav { position: fixed; z-index: 2; left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 532px; margin: 0 auto; padding: 6px; border-radius: 24px; background: var(--nav); border: 1px solid var(--edge); box-shadow: 0 10px 30px rgba(16, 60, 66, .2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+nav div { display: flex; gap: 4px; }
+nav p { display: none; }
+nav button { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 18px; font-size: 12px; font-weight: 500; color: var(--ink2); transition: background .2s, color .2s; }
+nav button svg { width: 22px; height: 22px; }
+nav button[aria-current] { background: var(--brand); color: #fff; font-weight: 600; }
+.sample { text-align: center; color: var(--ink2); font-size: 13px; margin: 0 0 12px; }
+.note { max-width: 340px; margin: 26vh auto 0; text-align: center; }
+.note button { margin-top: 14px; padding: 10px 20px; border-radius: 12px; background: var(--brand); color: #fff; font-weight: 600; }
+#toast { position: fixed; z-index: 3; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: 88vw; background: #12363a; color: #fff; padding: 11px 18px; border-radius: 14px; font-size: 14px; }
 #toast:empty { display: none; }
-main.busy .tick { opacity: .5; }
+main.busy .tick { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  main.enter .card, main.enter .banner { animation: rise .35s both cubic-bezier(.2, .7, .3, 1); }
+  main.enter .grid > :nth-child(2), main.enter .stack > :nth-child(2) { animation-delay: .04s; }
+  main.enter .stack > :nth-child(3) { animation-delay: .08s; }
+  button:active .tick { transform: scale(.88); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+}
+@media (min-width: 900px) {
+  body { padding: 28px; }
+  main { max-width: 1120px; padding: 8px 8px 8px 248px; }
+  nav { inset: 36px auto auto max(36px, calc(50vw - 552px)); width: 216px; margin: 0; padding: 18px 14px; }
+  nav p { display: block; margin: 0 10px 16px; font-weight: 700; font-size: 17px; }
+  nav div { display: grid; }
+  nav button { display: flex; align-items: center; gap: 12px; padding: 11px 14px; font-size: 14px; border-radius: 14px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .stack { gap: 16px; }
+  #toast { bottom: 28px; }
+}
 </style>
 </head>
 <body>
 <main id="main"><p class="note">Đang tải…</p></main>
-<nav id="nav" hidden><div></div></nav>
+<nav id="nav" hidden><p>Trợ lý</p><div></div></nav>
 <div id="toast" role="status"></div>
 <script>
 "use strict";
@@ -90,23 +165,43 @@ const query = new URLSearchParams(location.search);
 const demo = query.has("demo");
 const ref = query.get("p") || "";
 const $ = (id) => document.getElementById(id);
-const TABS = [["today", "Hôm nay"], ["tasks", "Việc"], ["money", "Thu chi"], ["habits", "Thói quen"]];
+const TABS = [["today", "Hôm nay", "home"], ["tasks", "Việc", "list"], ["money", "Thu chi", "wallet"], ["habits", "Thói quen", "leaf"]];
 const before = new Map();
 let data = null, tab = "today", busy = false, selDay = null;
 
 // Dựng phần tử bằng textContent, không bao giờ chèn HTML từ dữ liệu.
+const SVG = new Set(["svg", "path", "circle", "rect", "ellipse", "g"]);
 function h(tag, props, ...kids) {
-  const e = document.createElement(tag);
+  const e = SVG.has(tag) ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
     if (v === false || v == null) continue;
     if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else if (k === "style") Object.assign(e.style, v);
+    else if (k === "style") for (const [p, x] of Object.entries(v)) e.style.setProperty(p, x);
     else e.setAttribute(k, v === true ? "" : v);
   }
   e.append(...kids.flat(3).filter((x) => x != null && x !== false));
   return e;
 }
-
+const ICONS = {
+  home: "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z",
+  list: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
+  wallet: "M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7V6a2 2 0 0 1 2-2h10v3M16 13.5h.01",
+  leaf: "M5 19c0-9 5-14 15-14 0 10-5 15-12 14M5 21c1-5 4-8 8-10",
+  check: "M5 12.5l4.5 4.5L19 7.5", loop: "M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5",
+  left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7",
+  calendar: "M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v4M16 3v4",
+  flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 1-3 0-6 2-9z",
+  chart: "M5 20V11M12 20V4M19 20v-6",
+};
+const icon = (n) => h("svg", { viewBox: "0 0 24 24", width: 20, fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }, h("path", { d: ICONS[n] }));
+// Màu đi theo danh mục, không đổi theo thứ hạng.
+const CATS = {
+  "ăn uống": ["🍜", "#f47230"], "đi lại": ["🛵", "#257de0"], "nhà cửa": ["🏠", "#00a085"], "hóa đơn": ["🧾", "#e09a00"], "mua sắm": ["🛍️", "#e4639a"],
+  "sức khỏe": ["💊", "#dc4546"], "học tập": ["📚", "#6a4ce2"], "giải trí": ["🎬", "#2f9a3f"], "gia đình": ["👨‍👩‍👧", "#a0603a"], "quà tặng": ["🎁", "#b04bc4"],
+  "lương": ["💰", "#0a8a50"], "kinh doanh": ["💼", "#0a8a50"],
+};
+const cat = (n) => CATS[n] || ["📌", "#7d9396"];
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const TZ = "Asia/Ho_Chi_Minh";
 const vnd = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
 const dayOf = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
@@ -138,7 +233,7 @@ async function call(action, extra) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       data = await r.json();
     }
-    render();
+    render(action === "load");
   } catch (e) {
     console.error(e);
     if (data) toast("Chưa lưu được. Kiểm tra mạng rồi thử lại nhé.");
@@ -155,26 +250,36 @@ function stop(msg, retry) {
 }
 
 // ---------- Các mảnh dùng chung ----------
+const at = (i) => i.at && dayOf(i.at);
+const tick = (on) => h("span", { class: "tick" + (on ? " on" : "") }, icon("check"));
+const card = (title, right, ...kids) => h("section", { class: "card" }, h("header", {}, h("h2", {}, title), right), ...kids);
+const count = (n) => h("span", { class: "count" }, String(n));
+const empty = (t) => h("p", { class: "empty" }, t);
+const go = (id) => () => {
+  tab = id;
+  // Trang Hôm nay luôn cần số liệu của tháng này.
+  if (id === "today" && data.money.month !== data.today.slice(0, 7)) call("load", { month: data.today.slice(0, 7) }).then(() => scrollTo(0, 0));
+  else { render(true); scrollTo(0, 0); }
+};
+
 function itemRow(i, showDay) {
-  const done = i.status === "done", repeat = i.repeat !== "none";
-  const late = !done && i.kind === "task" && i.at && dayOf(i.at) < data.today;
+  const done = i.status === "done";
+  const late = !done && i.kind === "task" && at(i) && at(i) < data.today;
   const sub = [
-    i.at && (showDay ? dayName(dayOf(i.at)) + ", " : "") + hour(i.at),
+    i.at && (showDay ? dayName(at(i)) + ", " : "") + hour(i.at),
     REPEAT[i.repeat], i.priority === "high" && "ưu tiên cao", i.status === "paused" && "tạm hoãn", i.tag,
   ].filter(Boolean).join(" · ");
   const body = h("span", { class: "body" }, h("span", { class: "name" }, i.content), sub && h("div", { class: "sub" + (late ? " late" : "") }, sub));
-  if (repeat) return h("div", { class: "row" }, h("span", { class: "tick none" }, "↻"), body);
+  if (i.repeat !== "none") return h("div", { class: "row" }, h("span", { class: "tick loop" }, icon("loop")), body);
   return h("button", {
     class: "row" + (done ? " done" : ""), role: "checkbox", "aria-checked": String(done),
     onclick: () => call(done ? "item_open" : "item_done", { id: i.id }),
-  }, h("span", { class: "tick" + (done ? " on" : "") }), body);
+  }, tick(done), body);
 }
-const list = (rows, empty) => h("div", { class: "list" }, rows.length ? rows : h("div", { class: "empty" }, empty));
-const group = (title, items, showDay) => items.length ? [h("h2", {}, title + " ", h("small", {}, String(items.length))), list(items.map((i) => itemRow(i, showDay)))] : [];
+const group = (title, items, showDay) => items.length ? card(title, count(items.length), items.map((i) => itemRow(i, showDay))) : null;
 
-function habitRow(s) {
-  const goal = s.target ? `${s.amount != null ? s.amount : s.done ? "đủ" : 0}/${s.target}${s.unit ? " " + s.unit : ""}` : null;
-  const sub = [goal, s.streak > 1 && `${s.streak} ngày liền`].filter(Boolean).join(" · ");
+const goalText = (s) => s.target ? `${s.amount != null ? s.amount : s.done ? s.target : 0}/${s.target}${s.unit ? " " + s.unit : ""}` : "";
+function habitRow(s, flame) {
   return h("button", {
     class: "row", role: "checkbox", "aria-checked": String(s.done),
     onclick: () => {
@@ -183,76 +288,106 @@ function habitRow(s) {
       before.set(s.id, s.amount); // để bỏ dấu thì trả lại số lượng đã ghi
       call("habit_done", { id: s.id });
     },
-  }, h("span", { class: "tick" + (s.done ? " on" : "") }), h("span", { class: "body" }, h("span", { class: "name" }, s.name), sub && h("div", { class: "sub" }, sub)));
+  }, tick(s.done), h("span", { class: "body" }, h("span", { class: "name" }, s.name), goalText(s) && h("div", { class: "sub" }, goalText(s))),
+    flame && s.streak > 0 && h("span", { class: "flame", "aria-label": `${s.streak} ngày liền` }, "🔥 " + s.streak));
 }
+
+// Hình trang trí trong khối xanh đậm.
+const art = () => h("svg", { viewBox: "0 0 136 140", "aria-hidden": "true" },
+  h("ellipse", { cx: 78, cy: 124, rx: 56, ry: 18, fill: "#1e62c8" }), h("ellipse", { cx: 78, cy: 117, rx: 56, ry: 18, fill: "#2f7be4" }),
+  h("rect", { x: 44, y: 44, width: 62, height: 70, rx: 13, fill: "#d9efee" }), h("rect", { x: 44, y: 44, width: 62, height: 20, rx: 10, fill: "#ea6f8e" }),
+  h("path", { d: "M60 38v13M90 38v13", stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round" }),
+  h("path", { d: "M61 87l10 10 19-20", stroke: "#0c7379", "stroke-width": 7, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+  h("circle", { cx: 106, cy: 28, r: 15, fill: "#b5d334" }), h("circle", { cx: 101, cy: 23, r: 5, fill: "#d8ec83" }),
+  h("circle", { cx: 30, cy: 96, r: 9, fill: "#f7b955" }), h("circle", { cx: 24, cy: 62, r: 5, fill: "none", stroke: "#c9a8f2", "stroke-width": 4 }),
+  h("rect", { x: 108, y: 88, width: 18, height: 18, rx: 5, fill: "#fff", transform: "rotate(18 117 97)" }));
 
 // ---------- Bốn trang ----------
 const pages = {
   today() {
-    const at = (i) => i.at && dayOf(i.at);
     const now = data.items.filter((i) => at(i) === data.today || (i.status === "done" && !i.at));
-    const late = data.items.filter((i) => i.kind === "task" && i.status !== "done" && i.status !== "paused" && at(i) && at(i) < data.today);
+    const late = data.items.filter((i) => i.kind === "task" && (i.status === "open" || i.status === "doing") && at(i) && at(i) < data.today);
     const habits = data.habits.filter((s) => s.planned);
-    const thisMonth = data.money.month === data.today.slice(0, 7);
+    // Mục lặp không có ô đánh dấu nên không tính vào tiến độ.
+    const todo = now.filter((i) => i.repeat === "none" && i.status !== "paused");
+    const done = todo.filter((i) => i.status === "done").length + habits.filter((s) => s.done).length;
+    const left = todo.length + habits.length - done;
+    const ahead = data.items.filter((i) => (i.status === "open" || i.status === "doing") && i.at && new Date(i.at) > new Date());
+    const next = ahead[0];
+    const streak = Math.max(0, ...data.habits.map((s) => s.streak));
+    const hr = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+    const who = app?.initDataUnsafe?.user?.first_name || "";
+    const seg = (n, c) => n > 0 && h("i", { style: { "flex-grow": n, "flex-basis": 0, background: c } });
+    const stat = (n, t, c) => h("div", {}, h("b", {}, String(n)), h("span", { style: { "--c": c } }, t));
+    const tile = (ic, c, t, v, to) => h("button", { class: "card tile", onclick: go(to) }, h("span", { class: "chip", style: { "--c": c } }, icon(ic)), h("span", {}, t), h("b", {}, v));
     return [
-      h("h1", {}, dayName(data.today, true)),
-      ...group("Quá hạn", late, true),
-      h("h2", {}, "Lịch và việc"),
-      list(now.map((i) => itemRow(i)), "Hôm nay chưa có gì. Nhắn cho bot để thêm nhé."),
-      h("h2", {}, "Thói quen"),
-      list(habits.map(habitRow), data.habits.length ? "Hôm nay không có thói quen nào cần làm." : "Chưa có thói quen nào. Thử nhắn bot: “Tôi muốn đọc sách 20 phút mỗi ngày”."),
-      ...(thisMonth ? [h("h2", {}, "Đã chi"), h("div", { class: "figures" },
-        h("div", {}, h("span", {}, "Hôm nay"), h("b", {}, vnd(data.money.today))),
-        h("div", {}, h("span", {}, "Từ đầu tháng"), h("b", {}, vnd(data.money.out))))] : []),
+      h("div", { class: "top" }, h("div", {},
+        h("div", { class: "hi" }, (hr < 11 ? "Chào buổi sáng" : hr < 13 ? "Chào buổi trưa" : hr < 18 ? "Chào buổi chiều" : "Chào buổi tối") + (who ? ", " + who : "") + " 👋"),
+        h("h1", {}, "Hôm nay"), h("div", { class: "when" }, dayName(data.today, true))),
+        h("div", { class: "face", "aria-hidden": "true" }, who ? [...who][0].toUpperCase() : icon("home"))),
+      h("div", { class: "grid" },
+        h("div", { class: "stack" },
+          card("Tiến độ hôm nay", null,
+            h("div", { class: "split", "aria-hidden": "true" }, done + left + late.length ? [seg(done, "var(--bar)"), seg(left, "var(--rest)"), seg(late.length, "var(--pink)")] : seg(1, "var(--rest)")),
+            h("div", { class: "trio" }, stat(done, "Đã xong", "var(--bar)"), stat(left, "Còn lại", "var(--axis)"), stat(late.length, "Quá hạn", "var(--pink)"))),
+          h("div", { class: "tiles" },
+            tile("wallet", "#7c6fe0", "Chi hôm nay", vnd(data.money.today), "money"), tile("chart", "#d9588f", "Chi tháng này", vnd(data.money.out), "money"),
+            tile("calendar", "#d9822b", "Sắp tới", `${ahead.length} mục`, "tasks"), tile("flame", "#0c7379", "Chuỗi thói quen", `${streak} ngày`, "habits")),
+          h("div", { class: "banner" }, h("small", {}, next ? `Đừng quên · ${at(next) === data.today ? "hôm nay" : dayName(at(next))} ${hour(next.at)}` : "Lịch đang trống"),
+            h("strong", {}, next ? next.content : "Nhắn cho bot để thêm việc mới"), h("button", { onclick: go("tasks") }, "Xem lịch"), art())),
+        h("div", { class: "stack" },
+          group("Quá hạn", late, true),
+          card("Lịch và việc", h("button", { class: "link", onclick: go("tasks") }, "Xem hết"), now.length ? now.map((i) => itemRow(i)) : empty("Hôm nay chưa có gì. Nhắn cho bot để thêm nhé.")),
+          card("Thói quen", h("button", { class: "link", onclick: go("habits") }, "Xem hết"), habits.length ? habits.map((s) => habitRow(s, true))
+            : empty(data.habits.length ? "Hôm nay không có thói quen nào cần làm." : "Chưa có thói quen nào. Thử nhắn bot: “Tôi muốn đọc sách 20 phút mỗi ngày”.")))),
     ];
   },
 
   tasks() {
-    const at = (i) => i.at && dayOf(i.at);
     const open = data.items.filter((i) => i.status === "open" || i.status === "doing");
     const past = open.filter((i) => at(i) && at(i) < data.today);
     const groups = [
-      ...group("Quá hạn", past.filter((i) => i.kind === "task"), true),
-      ...group("Hôm nay", open.filter((i) => at(i) === data.today)),
-      ...group("Sắp tới", open.filter((i) => at(i) > data.today), true),
-      ...group("Chưa có ngày", open.filter((i) => !i.at)),
-      ...group("Đã qua, chưa đóng", past.filter((i) => i.kind !== "task"), true),
-      ...group("Tạm hoãn", data.items.filter((i) => i.status === "paused"), true),
-      ...group("Xong hôm nay", data.items.filter((i) => i.status === "done"), true),
-    ];
-    return [h("h1", {}, "Việc và lịch"), ...(groups.length ? groups : [list([], "Chưa có việc nào. Nhắn cho bot để thêm nhé.")])];
+      group("Quá hạn", past.filter((i) => i.kind === "task"), true),
+      group("Hôm nay", open.filter((i) => at(i) === data.today)),
+      group("Sắp tới", open.filter((i) => at(i) > data.today), true),
+      group("Chưa có ngày", open.filter((i) => !i.at)),
+      group("Đã qua, chưa đóng", past.filter((i) => i.kind !== "task"), true),
+      group("Tạm hoãn", data.items.filter((i) => i.status === "paused"), true),
+      group("Xong hôm nay", data.items.filter((i) => i.status === "done"), true),
+    ].filter(Boolean);
+    return [h("div", { class: "top" }, h("h1", {}, "Việc và lịch")),
+      h("div", { class: "grid" }, groups.length ? groups : h("section", { class: "card" }, empty("Chưa có việc nào. Nhắn cho bot để thêm nhé.")))];
   },
 
   money() {
-    const m = data.money, current = data.today.slice(0, 7);
-    const go = (n) => () => { selDay = null; call("load", { month: addMonth(m.month, n) }); };
-    const [y, mo] = m.month.split("-").map(Number);
+    const m = data.money, [y, mo] = m.month.split("-").map(Number);
+    const move = (n) => () => { selDay = null; call("load", { month: addMonth(m.month, n) }); };
     const head = h("div", { class: "month" },
-      h("button", { "aria-label": "Tháng trước", onclick: go(-1) }, "‹"),
-      h("h1", {}, `Tháng ${mo}/${y}`),
-      h("button", { "aria-label": "Tháng sau", disabled: m.month >= current, onclick: go(1) }, "›"));
-    if (!m.txs.length) return [head, list([], "Tháng này chưa ghi khoản nào. Thử nhắn bot: “Ăn sáng 35k”.")];
+      h("button", { "aria-label": "Tháng trước", onclick: move(-1) }, icon("left")), h("h1", {}, `Tháng ${mo}/${y}`),
+      h("button", { "aria-label": "Tháng sau", disabled: m.month >= data.today.slice(0, 7), onclick: move(1) }, icon("right")));
+    if (!m.txs.length) return [head, h("section", { class: "card" }, empty("Tháng này chưa ghi khoản nào. Thử nhắn bot: “Ăn sáng 35k”."))];
 
-    const figures = h("div", { class: "figures" },
-      h("div", { class: "main" }, h("span", {}, "Đã chi"), h("b", {}, vnd(m.out))),
-      h("div", {}, h("span", {}, "Đã thu"), h("b", {}, vnd(m.in))),
-      h("div", {}, h("span", {}, "Còn lại"), h("b", {}, vnd(m.in - m.out))));
+    const hero = h("section", { class: "card hero" }, h("span", {}, "Đã chi"), h("b", {}, vnd(m.out)),
+      h("div", {}, h("p", {}, "Đã thu", h("b", {}, vnd(m.in))), h("p", {}, "Còn lại", h("b", {}, vnd(m.in - m.out)))));
 
-    const charts = [];
+    let donut = null, daily = null;
     if (m.out) {
-      const top = m.cats[0].total;
-      charts.push(h("h2", {}, "Chi theo danh mục"), h("div", { class: "panel" }, m.cats.map((c) =>
-        h("div", { class: "bar" },
-          h("div", { class: "top" }, h("span", {}, c.name[0].toUpperCase() + c.name.slice(1)),
-            h("span", { class: "amt" }, `${vnd(c.total)} · ${Math.round(c.total / m.out * 100)}%`)),
-          h("div", { class: "fill", style: { width: c.total / top * 100 + "%" } })))));
+      const R = 70, C = 2 * Math.PI * R, gap = m.cats.length > 1 ? 3 : 0;
+      let off = 0;
+      const arcs = m.cats.map((c) => {
+        const len = c.total / m.out * C;
+        const a = h("circle", { cx: 88, cy: 88, r: R, fill: "none", stroke: cat(c.name)[1], "stroke-width": 24, "stroke-dasharray": `${Math.max(len - gap, 1)} ${C}`, "stroke-dashoffset": -off, transform: "rotate(-90 88 88)" });
+        off += len;
+        return a;
+      });
+      donut = card("Chi theo danh mục", null,
+        h("div", { class: "donut" }, h("svg", { viewBox: "0 0 176 176", "aria-hidden": "true" }, arcs), h("div", {}, "Tổng chi", h("b", {}, vnd(m.out)))),
+        m.cats.map((c) => h("div", { class: "cat" }, h("span", { class: "chip", style: { "--c": cat(c.name)[1] }, "aria-hidden": "true" }, cat(c.name)[0]),
+          h("span", { class: "body name" }, cap(c.name)), h("div", {}, h("div", { class: "num" }, vnd(c.total)), h("div", { class: "pct" }, Math.round(c.total / m.out * 100) + "%")))));
 
       const n = new Date(Date.UTC(y, mo, 0)).getUTCDate();
-      const by = new Map(m.days.map((d) => [d.day, d.total]));
-      const max = Math.max(...by.values());
-      const key = (d) => `${m.month}-${String(d).padStart(2, "0")}`;
-      const read = h("div", { class: "read" });
-      const cols = h("div", { class: "cols" });
+      const by = new Map(m.days.map((d) => [d.day, d.total])), max = Math.max(...by.values());
+      const read = h("div", { class: "read" }), cols = h("div", { class: "cols" });
       const show = (k) => {
         const best = m.days.find((d) => d.total === max);
         read.replaceChildren(...(k ? [dayName(k, true) + ": ", h("b", {}, vnd(by.get(k) || 0))]
@@ -260,7 +395,7 @@ const pages = {
         for (const b of cols.children) b.classList.toggle("sel", b.dataset.k === k);
       };
       for (let d = 1; d <= n; d++) {
-        const k = key(d), v = by.get(k) || 0;
+        const k = `${m.month}-${String(d).padStart(2, "0")}`, v = by.get(k) || 0;
         cols.append(h("button", {
           "data-k": k, "aria-label": `${dayName(k, true)}: ${vnd(v)}`,
           onclick: () => { selDay = selDay === k ? null : k; show(selDay); },
@@ -268,8 +403,7 @@ const pages = {
         }, v ? h("i", { style: { height: Math.max(v / max * 100, 2) + "%" } }) : ""));
       }
       show(selDay);
-      charts.push(h("h2", {}, "Chi theo ngày"), h("div", { class: "panel" }, read, cols,
-        h("div", { class: "ticks" }, h("span", {}, "1"), h("span", {}, String(Math.ceil(n / 2))), h("span", {}, String(n)))));
+      daily = card("Chi theo ngày", null, read, cols, h("div", { class: "ticks" }, h("span", {}, "1"), h("span", {}, String(Math.ceil(n / 2))), h("span", {}, String(n))));
     }
 
     const rows = [];
@@ -277,36 +411,36 @@ const pages = {
     for (const x of m.txs) {
       if (x.day !== last) {
         const sum = m.days.find((d) => d.day === x.day)?.total;
-        rows.push(h("div", { class: "day" }, h("span", {}, dayName(x.day, true)), h("span", { class: "amt" }, sum ? "chi " + vnd(sum) : "")));
+        rows.push(h("div", { class: "day" }, h("span", {}, dayName(x.day, true)), h("span", { class: "num" }, sum ? "chi " + vnd(sum) : "")));
         last = x.day;
       }
-      rows.push(h("div", { class: "row" }, h("span", { class: "body" }, x.note || x.category, h("div", { class: "sub" }, x.category)),
-        h("span", { class: "amt" + (x.direction === "in" ? " in" : "") }, (x.direction === "in" ? "+" : "−") + vnd(x.amount))));
+      const [emo, c] = cat(x.category);
+      rows.push(h("div", { class: "row" }, h("span", { class: "chip soft", style: { "--c": c }, "aria-hidden": "true" }, emo),
+        h("span", { class: "body" }, h("span", { class: "name" }, x.note || cap(x.category)), h("div", { class: "sub" }, cap(x.category))),
+        h("span", { class: "num name" + (x.direction === "in" ? " in" : "") }, (x.direction === "in" ? "+" : "−") + vnd(x.amount))));
     }
-    return [head, figures, ...charts, h("h2", {}, "Từng khoản"), h("div", { class: "list" }, rows)];
+    return [head, h("div", { class: "grid" }, h("div", { class: "stack" }, hero, donut), h("div", { class: "stack" }, daily, card("Từng khoản", count(m.txs.length), rows)))];
   },
 
   habits() {
-    if (!data.habits.length) return [h("h1", {}, "Thói quen"), list([], "Chưa có thói quen nào. Thử nhắn bot: “Tôi muốn đọc sách 20 phút mỗi ngày”.")];
-    const mark = { done: "✓", miss: "", todo: "", off: "–", none: "" };
     const word = { done: "đã làm", miss: "bỏ lỡ", todo: "chưa làm", off: "không có lịch", none: "chưa theo dõi" };
-    return [h("h1", {}, "Thói quen"), h("div", { class: "list" }, data.habits.map((s) => {
-      const row = habitRow(s);
-      row.querySelector(".body").append(h("div", { class: "sub" }, `Đạt ${s.hit}/${s.total} ngày gần đây · dài nhất ${s.best} ngày`));
-      return h("div", { class: "hb" }, row, h("div", { class: "habit" }, s.week.map((w) =>
-        h("div", {}, h("i", { class: w.state, title: `${dayName(w.d, true)}: ${word[w.state]}`, role: "img", "aria-label": word[w.state] }, mark[w.state]),
-          ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(w.d).getUTCDay()]))));
-    }))];
+    return [h("div", { class: "top" }, h("h1", {}, "Thói quen")), h("div", { class: "grid" }, data.habits.length ? data.habits.map((s) =>
+      h("section", { class: "card habit" }, habitRow(s, true),
+        s.target && h("div", { class: "meter", "aria-hidden": "true" }, h("i", { style: { width: Math.min(100, (s.amount != null ? s.amount : s.done ? s.target : 0) / s.target * 100) + "%" } })),
+        h("div", { class: "week" }, s.week.map((w) => h("div", {},
+          h("i", { class: w.state, title: `${dayName(w.d, true)}: ${word[w.state]}`, role: "img", "aria-label": word[w.state] }, w.state === "done" ? icon("check") : ""),
+          ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(w.d).getUTCDay()]))),
+        h("div", { class: "sub" }, `Đạt ${s.hit}/${s.total} ngày gần đây · dài nhất ${s.best} ngày`)))
+      : h("section", { class: "card" }, empty("Chưa có thói quen nào. Thử nhắn bot: “Tôi muốn đọc sách 20 phút mỗi ngày”.")))];
   },
 };
 
-function render() {
+function render(enter) {
   $("nav").hidden = false;
-  $("nav").firstElementChild.replaceChildren(...TABS.map(([id, name]) =>
-    h("button", { "aria-current": tab === id && "page", onclick: () => { tab = id; render(); scrollTo(0, 0); } }, name)));
-  $("main").replaceChildren(...(demo ? [h("div", { class: "sample" }, "Đây là dữ liệu mẫu để xem thử giao diện.")] : []), ...pages[tab]());
+  $("nav").lastElementChild.replaceChildren(...TABS.map(([id, name, ic]) => h("button", { "aria-current": tab === id && "page", onclick: go(id) }, icon(ic), name)));
+  $("main").classList.toggle("enter", !!enter);
+  $("main").replaceChildren(...(demo ? [h("p", { class: "sample" }, "Dữ liệu mẫu để xem thử giao diện")] : []), ...pages[tab]());
 }
-
 // ---------- Dữ liệu mẫu (chỉ khi mở với ?demo) ----------
 let sample;
 function demoData(action, x) {
