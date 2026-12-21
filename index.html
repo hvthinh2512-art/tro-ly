@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://*.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://*.supabase.co; img-src data: 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Trợ lý cá nhân</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0c7379">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trợ lý">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314a0a4'/%3E%3Cstop offset='1' stop-color='%230b5d68'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='14' y='17' width='36' height='33' rx='7' fill='%23fff'/%3E%3Crect x='14' y='17' width='36' height='10' rx='5' fill='%23f2789f'/%3E%3Crect x='14' y='22' width='36' height='5' fill='%23f2789f'/%3E%3Cpath d='M23 12v9M41 12v9' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M23 38.5l6 5.5 12-12' fill='none' stroke='%230c7379' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='52' cy='13' r='6' fill='%23c4e86b'/%3E%3C/svg%3E"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -206,6 +212,13 @@ label small, .hint { font-weight: 400; color: var(--ink2); font-size: 13px; }
 .extra[hidden] { display: none; }
 .main { min-height: 48px; padding: 10px 20px; border-radius: 14px; background: var(--brand); color: #fff; font-weight: 600; }
 .main:disabled { opacity: .6; }
+.main:has(svg) { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags button { padding: 5px 11px; border-radius: 99px; background: var(--wash); color: var(--text-brand); font-size: 13px; font-weight: 600; }
+.tags button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.pick button .num { margin-left: 6px; font-weight: 500; opacity: .75; }
+.steps { margin: 0; padding-left: 22px; line-height: 1.6; }
+.steps li + li { margin-top: 8px; }
 .plain { min-height: 48px; padding: 10px 16px; border-radius: 14px; background: var(--wash); color: var(--text-brand); font-weight: 600; }
 .plain.del { color: var(--bad); }
 .foot { display: flex; gap: 10px; }
@@ -377,6 +390,7 @@ const ICONS = {
   left: "M15 5l-7 7 7 7", right: "M9 5l7 7-7 7",
   calendar: "M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v4M16 3v4",
   flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 1-3 0-6 2-9z",
+  phone: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2", tag: "M4 4h7l9 9-7 7-9-9zM8 8h.01",
   send: "M5 12l15-7-5 15-3-6zM12 14l8-9", spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z",
   chart: "M5 20V11M12 20V4M19 20v-6", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18",
   search: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM16.5 16.5L21 21", user: "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 20c1-4 4-5 7-5s6 1 7 5",
@@ -710,7 +724,7 @@ const art = () => h("svg", { viewBox: "0 0 136 140", "aria-hidden": "true" },
 const cal = { mode: store.get("troly.cal") === "week" ? "week" : "month", day: null, items: [], key: "" };
 const KINDS = { event: ["Lịch hẹn", "#7c6fe0"], task: ["Việc", "#0c8288"], reminder: ["Nhắc nhở", "#d9822b"], debt: ["Vay nợ", "#d9588f"] };
 const DOWS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-let dragged = null, noteTag = null, moneyTab = "all";
+let dragged = null, noteTag = null, taskTag = null, moneyTab = "all";
 
 // Các ngày đang hiện: đủ tuần, từ thứ hai tới chủ nhật.
 function calRange() {
@@ -916,7 +930,15 @@ const pages = {
   },
 
   tasks() {
-    const open = data.items.filter((i) => i.status === "open" || i.status === "doing");
+    // Lọc theo nhãn: chỉ hiện khi có từ hai nhãn trở lên, hoặc đang lọc dở.
+    const live = data.items.filter((i) => i.status !== "deleted" && !debtOf(i));
+    const tags = [...new Set(live.map((i) => i.tag).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+    if (!tags.includes(taskTag)) taskTag = null;
+    const pills = tags.length > 1 && h("div", { class: "pick", role: "group", "aria-label": "Lọc theo nhãn" },
+      [null, ...tags].map((t) => h("button", { "aria-pressed": String(t === taskTag), onclick: () => { taskTag = t; render(); } },
+        t ? cap(t) : "Tất cả", t && h("span", { class: "num" }, String(live.filter((i) => i.tag === t && i.status !== "done").length)))));
+    const mine = (i) => !taskTag || i.tag === taskTag;
+    const open = data.items.filter((i) => (i.status === "open" || i.status === "doing") && mine(i));
     const past = open.filter((i) => at(i) && at(i) < data.today);
     const groups = [
       group("Quá hạn", past.filter((i) => i.kind === "task"), true),
@@ -924,11 +946,11 @@ const pages = {
       group("Sắp tới", open.filter((i) => at(i) > data.today), true),
       group("Chưa có ngày", open.filter((i) => !i.at)),
       group("Đã qua, chưa đóng", past.filter((i) => i.kind !== "task"), true),
-      group("Tạm hoãn", data.items.filter((i) => i.status === "paused"), true),
-      group("Xong hôm nay", data.items.filter((i) => i.status === "done"), true),
+      group("Tạm hoãn", data.items.filter((i) => i.status === "paused" && mine(i)), true),
+      group("Xong hôm nay", data.items.filter((i) => i.status === "done" && mine(i)), true),
     ].filter(Boolean);
-    return [pageTop("Việc cần làm"),
-      h("div", { class: "grid wide" }, groups.length ? groups : h("section", { class: "card" }, empty("Chưa có việc nào. Bấm dấu cộng để thêm nhé.")))];
+    return [pageTop("Việc cần làm"), ...(pills ? [pills] : []),
+      h("div", { class: "grid wide" }, groups.length ? groups : h("section", { class: "card" }, empty(taskTag ? `Nhãn “${cap(taskTag)}” không còn việc nào đang mở.` : "Chưa có việc nào. Bấm dấu cộng để thêm nhé.")))];
   },
 
   calendar() {
@@ -1072,6 +1094,15 @@ function parseMoney(s) {
 const local = (d) => `${dayOf(d)}T${new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(d))}`;
 const vn = (s) => new Date(s + ":00+07:00");
 const field = (label, input, hint) => h("label", {}, label, input, hint);
+// Ô nhãn kèm các nhãn đã dùng, bấm để điền, cho khỏi gõ lệch "gia đình" với "Gia đình".
+function tagField(input, notes) {
+  const used = [...new Set((notes ? data.notes : data.items.filter((i) => !debtOf(i))).map((i) => i.tag).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi")).slice(0, 12);
+  const chips = used.length > 0 && h("span", { class: "tags" }, used.map((t) => h("button", { type: "button", "aria-pressed": String(input.value.trim() === t),
+    onclick: (ev) => { ev.preventDefault(); input.value = input.value.trim() === t ? "" : t; for (const b of chips.children) b.setAttribute("aria-pressed", String(b.textContent === input.value)); } }, t)));
+  input.addEventListener("input", () => chips && [...chips.children].forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === input.value.trim()))));
+  return h("div", { class: "lab" }, h("label", {}, "Nhãn", input), chips,
+    h("span", { class: "hint" }, notes ? "Gom ghi chú cùng loại, rồi lọc ở trang Ghi chú." : "Gom việc cùng loại (dạy học, nhà thuốc…), rồi lọc ở trang Việc."));
+}
 const choose = (list, cur, more) => h("select", more, list.map(([v, t]) => h("option", { value: v, selected: String(v) === String(cur) }, t)));
 const bad = (msg) => { throw Object.assign(new Error(msg), { known: true }); };
 
@@ -1129,7 +1160,7 @@ const forms = {
     return {
       body: [field("Nội dung", text), two(field("Loại", kind), status ? field("Trạng thái", status) : field("Ưu tiên", pri)),
         two(field("Ngày dương", date), field("Ngày âm", moon, tip)), two(field("Giờ", time), field("Bot nhắc", remind)), field("Lặp lại", repeat),
-        status ? two(field("Ưu tiên", pri), field("Nhãn", tag)) : field("Nhãn", tag)],
+        ...(status ? [field("Ưu tiên", pri)] : []), tagField(tag)],
       save() {
         if (!text.value.trim()) bad("Bạn chưa nhập nội dung.");
         if (moon.value.trim() && !date.value) bad("Ngày âm chưa đúng. Gõ ngày/tháng, ví dụ 12/3.");
@@ -1177,7 +1208,7 @@ const forms = {
     const text = h("textarea", { rows: 8, placeholder: "Viết gì đó…" }, n?.content || "");
     const tag = h("input", { value: n?.tag || "", maxlength: 60, placeholder: "ý tưởng, nhật ký…" }), pin = h("input", { type: "checkbox", checked: n?.priority === "high" });
     return {
-      body: [field("Nội dung", text), field("Nhãn", tag), h("label", { class: "check" }, pin, "Ghim lên đầu")],
+      body: [field("Nội dung", text), tagField(tag, true), h("label", { class: "check" }, pin, "Ghim lên đầu")],
       save() {
         if (!text.value.trim()) bad("Bạn chưa nhập nội dung.");
         return { act: "item_save", value: { kind: "note", content: text.value.trim(), tag: tag.value.trim() || null, priority: pin.checked ? "high" : "normal" } };
@@ -1365,11 +1396,37 @@ function lookSheet() {
     h("span", { class: "hint" }, "Lựa chọn được nhớ riêng trên từng máy.")));
 }
 
+// ---------- Thêm vào màn hình chính ----------
+// Chrome trên Android báo trước khi cho cài; iPhone và trình duyệt khác thì chỉ cách bấm tay.
+let installEvent = null;
+addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); installEvent = ev; });
+addEventListener("appinstalled", () => { installEvent = null; toast("Đã thêm vào màn hình chính."); });
+const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const iPhone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+async function addHome() {
+  if (installEvent) {
+    installEvent.prompt();
+    const { outcome } = await installEvent.userChoice;
+    installEvent = null;
+    if (outcome === "accepted") $("sheet").close();
+    return;
+  }
+  const steps = iPhone()
+    ? ["Mở trang này bằng Safari (trình duyệt có biểu tượng la bàn).", "Bấm nút Chia sẻ: hình vuông có mũi tên chỉ lên, ở thanh dưới cùng.", "Kéo xuống, chọn “Thêm vào MH chính”, rồi bấm “Thêm”."]
+    : ["Bấm nút ba chấm ⋮ ở góc trên bên phải trình duyệt.", "Chọn “Thêm vào màn hình chính” (có máy ghi là “Cài đặt ứng dụng”).", "Bấm “Thêm” hoặc “Cài đặt” để xác nhận."];
+  openSheet("Thêm vào màn hình chính", h("div", { class: "stack" },
+    h("ol", { class: "steps" }, steps.map((s) => h("li", {}, s))),
+    h("span", { class: "hint" }, "Biểu tượng Trợ lý sẽ nằm trên màn hình điện thoại, bấm vào là mở ngay như một ứng dụng." + (iPhone() ? " Lần đầu mở từ màn hình chính, bạn đăng nhập lại một lần." : ""))));
+}
+
 function account() {
   const url = `${location.origin}${location.pathname}?p=${ref}`;
   $("sheet").replaceChildren(sheetTop("Tài khoản"), h("div", { class: "stack" },
     inTelegram ? [empty("Bạn có thể mở trang này trên máy tính hay trình duyệt khác, đăng nhập bằng mã bot gửi."), h("button", { class: "main", onclick: () => app.openLink(url) }, "Mở bằng trình duyệt")]
-      : [empty("Bạn đang đăng nhập trên trình duyệt này."), h("button", { class: "main", onclick: () => logout() }, "Đăng xuất")],
+      : [empty("Bạn đang đăng nhập trên trình duyệt này."),
+        installed() ? h("div", { class: "hint" }, "Bạn đang mở bằng biểu tượng trên màn hình chính.")
+          : h("button", { class: "main", onclick: addHome }, icon("phone"), "Thêm vào màn hình chính"),
+        h("button", { class: "plain", onclick: () => logout() }, "Đăng xuất")],
     h("button", { class: "plain", onclick: () => catSheet() }, "Danh mục thu chi"),
     h("button", { class: "plain del", onclick: () => logout(true) }, "Đăng xuất mọi trình duyệt")));
   $("sheet").showModal();
@@ -1411,14 +1468,14 @@ function demoData(action, x) {
         { id: 3, direction: "lent", person: "Lan", amount: 500000, note: "", due_on: shift(-3), monthly: false, remind_before: 1, payments: [] },
       ],
       items: [
-        it(1, "task", "Gửi hồ sơ cho kế toán", t(-2, "08:00"), { priority: "high" }), it(2, "event", "Đi ngân hàng", t(0, "08:00")),
+        it(1, "task", "Gửi hồ sơ cho kế toán", t(-2, "08:00"), { priority: "high", tag: "công việc" }), it(2, "event", "Đi ngân hàng", t(0, "08:00")),
         it(3, "reminder", "Đóng tiền mạng", t(0, "19:00"), { repeat: "monthly", tag: "hóa đơn" }), it(4, "task", "Mua quà sinh nhật", t(0, "17:30"), { status: "done" }),
         it(7, "note", "Wifi nhà ngoại: hỏi lại dì Ba, đổi từ tháng trước", null, { created_at: t(-1, "20:00"), tag: "gia đình" }),
         it(8, "note", "Ý tưởng: mở lớp tiếng Trung buổi tối\n- 10 người mỗi lớp\n- Học thử buổi đầu", null, { created_at: t(-6, "09:00"), tag: "ý tưởng", priority: "high" }),
         it(9, "note", "Sách muốn đọc: Đắc nhân tâm, Nhà giả kim", null, { created_at: t(-9, "21:00"), tag: "sách" }),
         it(5, "event", "Họp phụ huynh ở trường, nhớ mang theo sổ liên lạc và học bạ", t(3, "14:00")), it(6, "task", "Làm kệ sách phòng khách", null),
-        it(10, "event", "Dạy lớp tối", t(1, "19:00"), { repeat: "weekly", since: t(-48, "19:00") }), it(11, "event", "Dạy lớp sáng", t(4, "08:30"), { repeat: "weekly", since: t(-45, "08:30") }),
-        it(12, "task", "In tài liệu cho lớp", t(2, "10:00")), it(13, "event", "Đám cưới bạn", t(6, "11:00")),
+        it(10, "event", "Dạy lớp tối", t(1, "19:00"), { repeat: "weekly", since: t(-48, "19:00"), tag: "dạy học" }), it(11, "event", "Dạy lớp sáng", t(4, "08:30"), { repeat: "weekly", since: t(-45, "08:30"), tag: "dạy học" }),
+        it(12, "task", "In tài liệu cho lớp", t(2, "10:00"), { tag: "dạy học" }), it(13, "event", "Đám cưới bạn", t(6, "11:00")),
         it(14, "event", "Giỗ ông nội", nextLunar(shift(8), 25, 11) + "T08:00:00+07:00", { repeat: "lunar_yearly", tag: "gia đình" }),
       ],
       habits: [
