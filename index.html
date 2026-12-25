@@ -217,6 +217,11 @@ label small, .hint { font-weight: 400; color: var(--ink2); font-size: 13px; }
 .tags button { padding: 5px 11px; border-radius: 99px; background: var(--wash); color: var(--text-brand); font-size: 13px; font-weight: 600; }
 .tags button[aria-pressed="true"] { background: var(--brand); color: #fff; }
 .pick button .num { margin-left: 6px; font-weight: 500; opacity: .75; }
+.dbox { position: relative; display: block; }
+.dbox button { position: absolute; right: 4px; top: 4px; width: 38px; height: 38px; padding: 0; border-radius: 10px; display: grid; place-items: center; color: var(--text-brand); }
+.dbox button:hover { background: var(--wash); }
+.dbox input:has(~ button) { padding-right: 46px; }
+.dbox input[type="date"] { position: absolute; left: 0; bottom: 0; width: 1px; min-height: 0; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .steps { margin: 0; padding-left: 22px; line-height: 1.6; }
 .steps li + li { margin-top: 8px; }
 .plain { min-height: 48px; padding: 10px 16px; border-radius: 14px; background: var(--wash); color: var(--text-brand); font-weight: 600; }
@@ -1106,6 +1111,49 @@ function tagField(input, notes) {
 const choose = (list, cur, more) => h("select", more, list.map(([v, t]) => h("option", { value: v, selected: String(v) === String(cur) }, t)));
 const bad = (msg) => { throw Object.assign(new Error(msg), { known: true }); };
 
+// Ô ngày và ô giờ gõ được bằng bàn phím. Ô có sẵn của trình duyệt bỏ qua chữ số do bộ gõ tiếng Việt đưa vào,
+// nên trên máy tính dùng ô chữ thường kèm nút mở lịch; điện thoại vẫn dùng ô có sẵn vì bấm chọn tiện hơn.
+const touch = () => matchMedia("(pointer: coarse)").matches;
+function readDate(s, base) {
+  const m = s.trim().match(/^(\d{1,2})(?:\s*[/.\- ]\s*(\d{1,2})(?:\s*[/.\- ]\s*(\d{4}|\d{2}))?)?$/) || s.trim().match(/^(\d{2})(\d{2})(\d{4}|\d{2})?$/);
+  if (!m) return "";
+  const y = m[3] ? (m[3].length === 2 ? "20" + m[3] : m[3]) : base.slice(0, 4), ym = `${y}-${(m[2] || base.slice(5, 7)).padStart(2, "0")}`;
+  return +ym.slice(5) >= 1 && +ym.slice(5) <= 12 && +y >= 1900 && +m[1] >= 1 && +m[1] <= daysIn(ym) ? `${ym}-${m[1].padStart(2, "0")}` : "";
+}
+function dateInput(value, max) {
+  const pick = h("input", { type: "date", value, max });
+  if (touch()) return pick;
+  const show = (d) => d ? d.split("-").reverse().join("/") : "";
+  let base = value || data.today;
+  const changed = () => box.dispatchEvent(new Event("change"));
+  const text = h("input", { value: show(value), placeholder: "ngày/tháng/năm", autocomplete: "off", maxlength: 14,
+    onfocus: () => { base = pick.value || data.today; text.select(); },
+    oninput: () => { pick.value = readDate(text.value, base); changed(); },
+    onblur: () => { if (pick.value) text.value = show(pick.value); },
+    onkeydown: (ev) => {
+      const n = { ArrowUp: 1, ArrowDown: -1 }[ev.key];
+      if (n) { ev.preventDefault(); box.value = addDay(pick.value || base, n); changed(); }
+    } });
+  Object.assign(pick, { tabIndex: -1, ariaHidden: "true" });
+  pick.addEventListener("change", () => { text.value = show(pick.value); });
+  const box = h("span", { class: "dbox" }, text, pick, h("button", { type: "button", "aria-label": "Mở lịch", onclick: (ev) => { ev.preventDefault(); pick.showPicker?.(); } }, icon("calendar")));
+  Object.defineProperty(box, "value", { get: () => pick.value, set: (v) => { pick.value = v; text.value = show(pick.value); } });
+  box.check = () => { if (text.value.trim() && !pick.value) bad("Ngày chưa đúng. Gõ ngày/tháng/năm, ví dụ 24/12/2026."); };
+  return box;
+}
+function timeInput(value) {
+  if (touch()) return h("input", { type: "time", value });
+  const text = h("input", { value, placeholder: "08:00", autocomplete: "off", maxlength: 5, onfocus: () => text.select(), onblur: () => { text.value = read() || text.value; } });
+  const read = () => {
+    const m = text.value.trim().match(/^(\d{1,2})(?:\s*[:.hg]\s*(\d{2})?)?$/i) || text.value.trim().match(/^(\d{1,2})(\d{2})$/);
+    return m && +m[1] < 24 && +(m[2] || 0) < 60 ? `${m[1].padStart(2, "0")}:${m[2] || "00"}` : "";
+  };
+  const box = h("span", { class: "dbox" }, text);
+  Object.defineProperty(box, "value", { get: read });
+  box.check = () => { if (text.value.trim() && !read()) bad("Giờ chưa đúng. Gõ giờ:phút, ví dụ 8:30."); };
+  return box;
+}
+
 // Hàng nút chọn biểu tượng cho danh mục tự thêm.
 function iconPick(cur) {
   const list = ["🏫", "✏️", "🖨️", "🧰", "💻", "🐶", "👶", "⚽", "✈️", "💄", "🌱", "🙏", "📌"];
@@ -1142,7 +1190,7 @@ const forms = {
     const text = h("textarea", { rows: 2, placeholder: "Ví dụ: Họp phụ huynh" }, i?.content || "");
     const remind = choose(presets, i ? off ?? "" : 0);
     const kind = choose([["task", "Việc cần làm"], ["event", "Lịch hẹn"], ["reminder", "Nhắc nhở"]], i?.kind || "task", { onchange: () => { if (!i) remind.value = kind.value === "event" ? "30" : "0"; } });
-    const date = h("input", { type: "date", value: old.slice(0, 10) || day || "" }), time = h("input", { type: "time", value: old.slice(11) || "08:00" });
+    const date = dateInput(old.slice(0, 10) || day || ""), time = timeInput(old.slice(11) || "08:00");
     const repeat = choose([["none", "Không lặp"], ["daily", "Hằng ngày"], ["weekly", "Hằng tuần"], ["monthly", "Hằng tháng"], ["yearly", "Hằng năm"], ["lunar_monthly", "Hằng tháng, âm lịch"], ["lunar_yearly", "Hằng năm, âm lịch (giỗ)"]], i?.repeat || "none");
     // Ngày dương và ngày âm đi đôi: sửa ô này thì ô kia đổi theo.
     const moon = h("input", { placeholder: "12/3", autocomplete: "off", inputmode: "text", oninput: () => {
@@ -1163,6 +1211,8 @@ const forms = {
         ...(status ? [field("Ưu tiên", pri)] : []), tagField(tag)],
       save() {
         if (!text.value.trim()) bad("Bạn chưa nhập nội dung.");
+        date.check?.();
+        time.check?.();
         if (moon.value.trim() && !date.value) bad("Ngày âm chưa đúng. Gõ ngày/tháng, ví dụ 12/3.");
         const v = { kind: kind.value, content: text.value.trim(), tag: tag.value.trim() || null, priority: pri.value, repeat: repeat.value, due_at: "", remind_at: "" };
         if (status) v.status = status.value;
@@ -1190,12 +1240,13 @@ const forms = {
       { onchange: () => { extra.hidden = group.value !== "+"; if (!extra.hidden) fresh.focus(); } });
     const way = h("div", { class: "pick" });
     const draw = () => way.replaceChildren(...[["out", "Tiền ra"], ["in", "Tiền vào"]].map(([v, t]) => h("button", { type: "button", "aria-pressed": String(dir === v), onclick: () => { dir = v; if (!x && group.value !== "+") group.value = v === "in" ? "lương" : "ăn uống"; draw(); } }, t)));
-    const note = h("input", { value: x?.note || "", maxlength: 300, placeholder: "Ăn sáng" }), date = h("input", { type: "date", value: x?.day || data.today });
+    const note = h("input", { value: x?.note || "", maxlength: 300, placeholder: "Ăn sáng" }), date = dateInput(x?.day || data.today);
     draw();
     return {
       body: [way, field("Số tiền", amount.el, amount.hint), h("div", { class: "two" }, field("Danh mục", group), field("Ngày", date)), extra, field("Ghi chú", note)],
       save() {
         const n = amount.value;
+        date.check?.();
         if (!date.value) bad("Bạn chưa chọn ngày.");
         const isNew = group.value === "+";
         if (isNew && !fresh.value.trim()) bad("Bạn chưa nhập tên danh mục mới.");
@@ -1245,7 +1296,7 @@ const forms = {
     const way = h("div", { class: "pick" }), amount = moneyInput(d?.amount, "2tr, 500k");
     const draw = () => way.replaceChildren(...[["owe", "Tôi nợ"], ["lent", "Người ta nợ tôi"]].map(([v, t]) => h("button", { type: "button", "aria-pressed": String(dir === v), onclick: () => { dir = v; draw(); } }, t)));
     draw();
-    const person = h("input", { maxlength: 100, value: d?.person || "", placeholder: "Anh Ba, ngân hàng…", autocomplete: "off" }), date = h("input", { type: "date", value: (d && nextDue(d)) || "" });
+    const person = h("input", { maxlength: 100, value: d?.person || "", placeholder: "Anh Ba, ngân hàng…", autocomplete: "off" }), date = dateInput((d && nextDue(d)) || "");
     const monthly = h("input", { type: "checkbox", checked: d?.monthly }), note = h("input", { maxlength: 300, value: d?.note || "", placeholder: "Mượn sửa xe" });
     const days = [[-1, "Không nhắc"], [0, "Đúng ngày"], [1, "Trước 1 ngày"], [3, "Trước 3 ngày"], [7, "Trước 7 ngày"]], cur = d ? d.remind_before ?? -1 : 1;
     if (!days.some(([v]) => v === cur)) days.push([cur, `Trước ${cur} ngày`]);
@@ -1257,6 +1308,7 @@ const forms = {
         if (!person.value.trim()) bad("Bạn chưa nhập tên người.");
         const n = amount.value;
         if (d && n < d.paid) bad(`Đã trả ${vnd(d.paid)} rồi nên tổng không thể nhỏ hơn số đó.`);
+        date.check?.();
         if (monthly.checked && !date.value) bad("Trả hằng tháng thì cần chọn ngày trả kỳ tới.");
         if (monthly.checked && remind.value === "-1") bad("Trả hằng tháng thì cần chọn lúc nhắc.");
         return { act: "debt_save", value: { direction: dir, person: person.value.trim(), amount: n, due_on: date.value, monthly: monthly.checked, remind_before: Number(remind.value), note: note.value.trim() } };
@@ -1357,9 +1409,10 @@ const openSheet = (title, ...kids) => {
 function debtSheet(d) {
   const again = () => { const x = data.debts.find((e) => e.id === d.id); if (x) debtSheet(x); else $("sheet").close(); };
   const err = h("p", { class: "err", role: "alert" }), ok = h("button", { class: "main", type: "submit" }, "Ghi lần trả");
-  const amount = moneyInput(0, "500k"), date = h("input", { type: "date", value: data.today, max: data.today });
+  const amount = moneyInput(0, "500k"), date = dateInput(data.today, data.today);
   const pay = d.left > 0 && h("form", { novalidate: true, onsubmit: submit(err, ok, async () => {
     const n = amount.value;
+    date.check?.();
     if (n > d.left) bad(`Số tiền lớn hơn số còn nợ (${vnd(d.left)}).`);
     await send("debt_pay", { id: d.id, value: { amount: n, date: date.value || data.today } });
     again();
