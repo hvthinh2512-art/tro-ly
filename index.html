@@ -234,6 +234,7 @@ label small, .hint { font-weight: 400; color: var(--ink2); font-size: 13px; }
 .term .hint { font-size: 13px; }
 .term .late { color: var(--bad); }
 @media (max-width: 520px) { .acts { padding-left: 0; } .term { margin-left: 0; } }
+.undo { display: block; min-height: 40px; margin: 6px 0 10px; padding: 6px 12px; border-radius: 10px; background: var(--wash); color: var(--bad); font-weight: 600; font-size: 13px; }
 .steps { margin: 0; padding-left: 22px; line-height: 1.6; }
 .steps li + li { margin-top: 8px; }
 .plain { min-height: 48px; padding: 10px 16px; border-radius: 14px; background: var(--wash); color: var(--text-brand); font-weight: 600; }
@@ -1461,6 +1462,7 @@ function debtSheet(d) {
   const err = h("p", { class: "err", role: "alert" }), ok = h("button", { class: "main", type: "submit" }, d.loan ? "Ghi đã trả" : "Ghi lần trả");
   const amount = moneyInput(d.loan ? d.term_due : 0, "500k"), date = dateInput(data.today, data.today);
   const interest = d.loan && moneyInput(d.term_paid ? 0 : d.term_interest, "0"), after = h("span", { class: "hint", "aria-live": "polite" });
+  let sure = false;
   const lai = () => interest && interest.el.value.trim().replace(/^0+$/, "") ? interest.value : 0;
   if (d.loan) {
     const show = () => { const a = parseMoney(amount.el.value), b = parseMoney(interest.el.value); after.textContent = !a || b > a ? "" : `Trừ vào gốc ${vnd(a - b)}, dư gốc còn ${vnd(Math.max(d.left - a + b, 0))}.` + (a < d.term_due ? ` Chưa đủ kỳ này, còn thiếu ${vnd(d.term_due - a)}.` : ""); };
@@ -1473,10 +1475,16 @@ function debtSheet(d) {
     if ((date.value || data.today) > data.today) bad("Không ghi lần trả cho ngày chưa tới.");
     if (i > n) bad("Tiền lãi không thể lớn hơn số tiền trả.");
     if (n - i > d.left) bad(d.loan ? `Phần gốc trả lần này lớn hơn dư gốc (${vnd(d.left)}).` : `Số tiền lớn hơn số còn nợ (${vnd(d.left)}).`);
+    // Kỳ còn lâu mới tới hạn thì hỏi lại, tránh bấm nhầm liên tiếp nhiều kỳ.
+    if (d.loan && !sure && d.due_on > addDay(data.today, 10)) {
+      sure = true;
+      ok.textContent = "Đúng, vẫn ghi";
+      bad(`Kỳ này tới ${dmy(d.due_on)} mới phải trả. Nếu bạn trả sớm thật thì bấm “Đúng, vẫn ghi”.`);
+    }
     await send("debt_pay", { id: d.id, value: { amount: n, date: date.value || data.today, ...(d.loan ? { interest: i } : {}) } });
-    again();
-    const x = fresh();
-    toast(d.loan && x?.left && x.due_on !== d.due_on ? `Đã ghi. Kỳ tới ${dmy(x.due_on)}.` : "Đã ghi lần trả.");
+    $("sheet").close();
+    const x = fresh(), last = Math.max(...(x?.payments || []).map((p) => p.id));
+    toast(d.loan && x?.left && x.due_on !== d.due_on ? `Đã ghi. Kỳ tới ${dmy(x.due_on)}.` : "Đã ghi lần trả.", "Hoàn tác", () => call("debt_unpay", { id: d.id, payment: last }));
   }) }, d.loan
     ? [h("div", { class: "two" }, field("Số tiền đã trả", amount.el, amount.hint), field("Trong đó tiền lãi", interest.el, interest.hint)), after, field("Ngày trả", date)]
     : h("div", { class: "two" }, field(d.direction === "owe" ? "Trả lần này" : "Nhận lần này", amount.el, amount.hint), field("Ngày", date)), err,
@@ -1485,8 +1493,8 @@ function debtSheet(d) {
     h("div", {}, h("div", { class: "sub" }, d.loan ? d.left ? (d.code ? `Khoản vay ${d.code} · ` : "") + "dư gốc" : "Đã trả xong" : d.left ? "Còn lại" : "Đã trả xong"), h("div", { class: "big" }, vnd(d.left || d.amount)), d.paid > 0 && bar(d.paid / d.amount),
       (!d.loan || d.paid > 0) && h("div", { class: "sub" + (dueLate(d) && !d.loan ? " late" : ""), style: { "margin-top": "8px" } }, `Đã trả ${d.loan ? "gốc " : ""}${vnd(d.paid)} trên ${vnd(d.amount)}${d.left && !d.loan ? ". " + dueText(d) : ""}`), d.note && h("div", { class: "sub" }, d.note)),
     d.loan && d.left > 0 && termBox(d),
-    pay, d.payments.length > 0 && h("div", {}, h("h2", { style: { "font-size": "15px" } }, "Các lần trả"), d.payments.map((p, k) => h("div", { class: "row" }, h("span", { class: "body" }, dmy(p.day), p.interest > 0 && h("div", { class: "sub" }, `gốc ${vnd(p.amount - p.interest)}, lãi ${vnd(p.interest)}`)), h("b", { class: "num" }, vnd(p.amount)),
-      (!d.loan || !k || p.id > Math.max(...d.payments.filter((e) => e !== p).map((e) => e.id))) && h("button", { class: "link", style: { margin: "0 -8px 0 4px" }, onclick: async () => { if (await call("debt_unpay", { id: d.id, payment: p.id })) again(); } }, "Bỏ")))),
+    pay, d.payments.length > 0 && h("div", {}, h("h2", { style: { "font-size": "15px" } }, "Các lần trả"), d.payments.map((p, k) => h("div", { class: "row" }, h("div", { class: "body" }, dmy(p.day), p.interest > 0 && h("div", { class: "sub" }, `gốc ${vnd(p.amount - p.interest)}, lãi ${vnd(p.interest)}`),
+      (!d.loan || !k || p.id > Math.max(...d.payments.filter((e) => e !== p).map((e) => e.id))) && h("button", { class: "undo", type: "button", onclick: async () => { if (await call("debt_unpay", { id: d.id, payment: p.id })) { again(); toast("Đã xóa lần trả."); } } }, "Xóa lần trả này")), h("b", { class: "num" }, vnd(p.amount))))),
     h("button", { class: "plain", onclick: () => edit("debt", d) }, d.loan ? "Sửa khoản vay" : "Sửa khoản nợ")));
 }
 
