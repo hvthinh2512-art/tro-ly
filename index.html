@@ -222,10 +222,10 @@ label small, .hint { font-weight: 400; color: var(--ink2); font-size: 13px; }
 .dbox button:hover { background: var(--wash); }
 .dbox input:has(~ button) { padding-right: 46px; }
 .dbox input[type="date"] { position: absolute; left: 0; bottom: 0; width: 1px; min-height: 0; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px 52px; }
-.acts button { min-height: 44px; padding: 8px 14px; border-radius: 12px; background: var(--wash); color: var(--text-brand); font-weight: 600; font-size: 14px; }
-.acts button:first-child { background: var(--brand); color: #fff; }
-.acts + .row { border-top: 1px solid var(--line); }
+.owed { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px 52px; }
+.owed button { min-height: 44px; padding: 8px 14px; border-radius: 12px; background: var(--wash); color: var(--text-brand); font-weight: 600; font-size: 14px; }
+.owed button:first-child { background: var(--brand); color: #fff; }
+.owed + .row { border-top: 1px solid var(--line); }
 .term { margin: 0 0 12px 52px; padding: 12px 14px; border-radius: 14px; background: var(--wash); display: grid; gap: 6px; }
 .stack > .term { margin: 0; }
 .term div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
@@ -233,8 +233,12 @@ label small, .hint { font-weight: 400; color: var(--ink2); font-size: 13px; }
 .term div:not(:first-child) span:first-child { color: var(--ink2); }
 .term .hint { font-size: 13px; }
 .term .late { color: var(--bad); }
-@media (max-width: 520px) { .acts { padding-left: 0; } .term { margin-left: 0; } }
+@media (max-width: 520px) { .owed { padding-left: 0; } .term { margin-left: 0; } }
 .undo { display: block; min-height: 40px; margin: 6px 0 10px; padding: 6px 12px; border-radius: 10px; background: var(--wash); color: var(--bad); font-weight: 600; font-size: 13px; }
+button.cat { width: 100%; text-align: left; border-radius: 12px; }
+button.cat:hover, button.cat[aria-pressed="true"] { background: var(--wash); box-shadow: 0 0 0 6px var(--wash); }
+.pick.small { margin: 10px 0 4px; }
+.pick.small button { min-height: 40px; padding: 6px 11px; font-size: 13px; }
 .steps { margin: 0; padding-left: 22px; line-height: 1.6; }
 .steps li + li { margin-top: 8px; }
 .plain { min-height: 48px; padding: 10px 16px; border-radius: 14px; background: var(--wash); color: var(--text-brand); font-weight: 600; }
@@ -742,7 +746,7 @@ const art = () => h("svg", { viewBox: "0 0 136 140", "aria-hidden": "true" },
 const cal = { mode: store.get("troly.cal") === "week" ? "week" : "month", day: null, items: [], key: "" };
 const KINDS = { event: ["Lịch hẹn", "#7c6fe0"], task: ["Việc", "#0c8288"], reminder: ["Nhắc nhở", "#d9822b"], debt: ["Vay nợ", "#d9588f"] };
 const DOWS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-let dragged = null, noteTag = null, taskTag = null, moneyTab = "all";
+let dragged = null, noteTag = null, taskTag = null, txCat = null, moneyTab = "all";
 
 // Các ngày đang hiện: đủ tuần, từ thứ hai tới chủ nhật.
 function calRange() {
@@ -904,7 +908,7 @@ const debtRow = (d) => [h("div", { class: "row" }, h("button", { class: "open", 
   h("span", { class: "body" }, h("span", { class: "name" }, d.person), h("div", { class: "sub" + (dueLate(d) && !d.loan ? " late" : "") }, d.loan ? [d.code && `Khoản vay ${d.code}`, d.left ? "dư gốc còn lại" : "đã trả xong"].filter(Boolean).join(" · ") : dueText(d)), d.paid > 0 && bar(d.paid / d.amount)),
   h("span", { class: "num name" }, vnd(d.left || d.amount)))),
   d.left > 0 && d.loan && termBox(d),
-  d.left > 0 && h("div", { class: "acts" }, h("button", { onclick: () => debtSheet(d) }, d.loan ? "Ghi đã trả" : d.direction === "owe" ? "Ghi lần trả" : "Ghi lần nhận"), h("button", { onclick: () => edit("debt", d) }, "Sửa"))];
+  d.left > 0 && h("div", { class: "owed" }, h("button", { onclick: () => debtSheet(d) }, d.loan ? "Ghi đã trả" : d.direction === "owe" ? "Ghi lần trả" : "Ghi lần nhận"), h("button", { onclick: () => edit("debt", d) }, "Sửa"))];
 function debtPage() {
   const open = data.debts.filter((d) => d.left).sort((a, b) => (nextDue(a) || "9999") < (nextDue(b) || "9999") ? -1 : 1), shut = data.debts.filter((d) => !d.left);
   const side = (w) => open.filter((d) => d.direction === w), sum = (w) => vnd(side(w).reduce((s, d) => s + d.left, 0));
@@ -1009,6 +1013,16 @@ const pages = {
       h("button", { "aria-label": "Tháng sau", disabled: m.month >= data.today.slice(0, 7), onclick: move(1) }, icon("right")))];
     if (!m.txs.length) return [...head, h("div", { class: "grid" }, h("section", { class: "card" }, empty("Tháng này chưa ghi khoản nào. Bấm dấu cộng, hoặc nhắn bot: “Ăn sáng 35k”.")), budgetCard())];
 
+    // Lọc Từng khoản theo danh mục; bấm lại danh mục đang chọn thì bỏ lọc.
+    const cats = [...new Set([...m.cats.map((c) => c.name), ...m.txs.map((x) => x.category)])];
+    if (!cats.includes(txCat)) txCat = null;
+    const pickCat = (c, jump) => () => {
+      txCat = c === txCat ? null : c;
+      render();
+      const box = $("txs");
+      if (jump && txCat && box.getBoundingClientRect().top > innerHeight * .6) box.scrollIntoView();
+    };
+
     const hero = h("section", { class: "card hero" }, h("span", {}, "Đã chi"), h("b", {}, vnd(m.out)),
       h("div", {}, h("p", {}, "Đã thu", h("b", {}, vnd(m.in))), h("p", {}, "Còn lại", h("b", {}, vnd(m.in - m.out)))));
 
@@ -1024,7 +1038,7 @@ const pages = {
       });
       donut = card("Chi theo danh mục", h("button", { class: "link", onclick: () => catSheet() }, "Danh mục"),
         h("div", { class: "donut" }, h("svg", { viewBox: "0 0 176 176", "aria-hidden": "true" }, arcs), h("div", {}, "Tổng chi", h("b", {}, vnd(m.out)))),
-        m.cats.map((c) => h("div", { class: "cat" }, h("span", { class: "chip", style: { "--c": cat(c.name)[1] }, "aria-hidden": "true" }, cat(c.name)[0]),
+        m.cats.map((c) => h("button", { class: "cat", "aria-pressed": String(c.name === txCat), title: "Xem các khoản " + c.name, onclick: pickCat(c.name, true) }, h("span", { class: "chip", style: { "--c": cat(c.name)[1] }, "aria-hidden": "true" }, cat(c.name)[0]),
           h("span", { class: "body name" }, cap(c.name)), h("div", {}, h("div", { class: "num" }, vnd(c.total)), h("div", { class: "pct" }, Math.round(c.total / m.out * 100) + "%")))));
 
       const n = new Date(Date.UTC(y, mo, 0)).getUTCDate();
@@ -1050,15 +1064,20 @@ const pages = {
 
     const rows = [];
     let last = null;
-    for (const x of m.txs) {
+    const shown = m.txs.filter((x) => !txCat || x.category === txCat), total = (w, day) => shown.filter((x) => x.direction === w && (!day || x.day === day)).reduce((s, x) => s + x.amount, 0);
+    for (const x of shown) {
       if (x.day !== last) {
-        const sum = m.days.find((d) => d.day === x.day)?.total;
+        const sum = txCat ? total("out", x.day) : m.days.find((d) => d.day === x.day)?.total;
         rows.push(h("div", { class: "day" }, h("span", {}, dayName(x.day, true)), h("span", { class: "num" }, sum ? "chi " + vnd(sum) : "")));
         last = x.day;
       }
       rows.push(txRow(x));
     }
-    return [...head, h("div", { class: "grid wide" }, h("div", { class: "stack" }, hero, budgetCard(), m.out > 0 && compareCard()), h("div", { class: "side" }, h("div", { class: "stack" }, donut, daily), card("Từng khoản", count(m.txs.length), rows)))];
+    const pills = cats.length > 1 && h("div", { class: "pick small", role: "group", "aria-label": "Lọc theo danh mục" },
+      [null, ...cats].map((c) => h("button", { "aria-pressed": String(c === txCat), onclick: () => { txCat = c; render(); } }, c ? cat(c)[0] + " " + cap(c) : "Tất cả")));
+    const list = card("Từng khoản", count(shown.length), pills, txCat && h("div", { class: "sub", "aria-live": "polite" }, `${cap(txCat)}: ` + [total("out") && "chi " + vnd(total("out")), total("in") && "thu " + vnd(total("in"))].filter(Boolean).join(", ")), rows);
+    list.id = "txs";
+    return [...head, h("div", { class: "grid wide" }, h("div", { class: "stack" }, hero, budgetCard(), m.out > 0 && compareCard()), h("div", { class: "side" }, h("div", { class: "stack" }, donut, daily), list))];
   },
 
   habits() {
