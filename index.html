@@ -137,6 +137,41 @@ h2 { font-size: 16px; font-weight: 600; margin: 0; }
   .bar .month button { width: 40px; }
   .bar .acts .seg button { padding: 6px 9px; font-size: 13px; }
 }
+/* Kỷ niệm */
+@media (max-width: 1199px) { #mems { grid-template-columns: minmax(0, 1fr); } }
+.recall { position: relative; overflow: hidden; display: block; width: 100%; text-align: left; border-radius: 24px; padding: 22px 130px 22px 24px; margin-bottom: 16px; color: #fff; background: linear-gradient(120deg, color-mix(in srgb, var(--c) 72%, #16202e), color-mix(in srgb, var(--c) 48%, #16202e)); box-shadow: var(--shade); }
+.recall small { font-size: 14px; }
+.recall strong { display: block; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 6px; overflow-wrap: anywhere; }
+.recall p { margin: 0; max-width: 62ch; font-size: 15px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.recall > i { position: absolute; right: 22px; top: 50%; transform: translateY(-50%) rotate(8deg); font-style: normal; font-size: 78px; line-height: 1; }
+.year { display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 10px; }
+.year > h2 { font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; margin: 6px 4px 10px; }
+.year > h2 small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--ink2); margin-left: 8px; }
+.line { position: relative; display: grid; gap: 12px; padding-left: 54px; }
+.line::before { content: ""; position: absolute; left: 20px; top: 8px; bottom: 8px; width: 2px; background: var(--rest); }
+.mem { position: relative; }
+.mem > i { position: absolute; left: -54px; top: 12px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 20px; background: color-mix(in srgb, var(--c) 24%, var(--sheet)); border: 2px solid var(--c); }
+.mem > button { display: block; width: 100%; text-align: left; }
+.mem .name { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.mem p { margin: 6px 0 0; line-height: 1.55; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mem .sub + .sub { margin-top: 4px; }
+.mem > button:hover { border-color: var(--c); }
+.read-top { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.read-top > i { flex: none; width: 68px; height: 68px; border-radius: 22px; display: grid; place-items: center; font-style: normal; font-size: 36px; background: color-mix(in srgb, var(--c) 24%, transparent); }
+.read-top h2 { font-size: 22px; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.facts { margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; background: var(--wash); display: grid; gap: 6px; font-size: 14px; }
+.facts div { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 8px; }
+.facts dt { color: var(--ink2); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.story { margin: 0 0 18px; font-size: 16px; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+.turns { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+@media (max-width: 520px) { .recall { padding: 18px 88px 18px 18px; } .recall > i { font-size: 54px; right: 16px; } .recall strong { font-size: 21px; } }
+@media (min-width: 900px) {
+  main .bar.phone { display: none; }
+  .year { grid-template-columns: 104px minmax(0, 1fr); margin-bottom: 26px; }
+  .year > h2 { position: sticky; top: 24px; align-self: start; margin: 8px 0 0; }
+  .year > h2 small { display: block; margin: 2px 0 0; }
+}
 /* Màn hình hẹp: Từng khoản đứng ngay sau số tổng, không phải kéo qua hết biểu đồ. */
 @media (max-width: 899px) {
   .ledger .stack, .ledger .side { display: contents; }
@@ -385,6 +420,7 @@ main.busy .tick { opacity: .55; }
   .cal.week > .dow { display: block; }
   .cal.week .cell { min-height: 460px; padding: 6px; }
   .fab { right: auto; bottom: auto; top: 424px; left: max(36px, calc(50vw - 712px)); width: 216px; height: 52px; border-radius: 16px; display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 600; }
+  nav:has(button:nth-child(7)) + .fab { top: 472px; }
   .fab svg { width: 20px; }
   .fab span { display: inline; }
   dialog { margin: auto; border-radius: 26px; padding: 24px; }
@@ -417,7 +453,7 @@ const ref = query.get("p") || store.get("troly.ref") || "";
 const inTelegram = !!app?.initData;
 let session = store.get("troly.session");
 const $ = (id) => document.getElementById(id);
-const TABS = [["today", "Hôm nay", "home"], ["calendar", "Lịch", "calendar"], ["tasks", "Việc", "list"], ["money", "Thu chi", "wallet"], ["habits", "Thói quen", "leaf"], ["notes", "Ghi chú", "note"]];
+const TABS = [["today", "Hôm nay", "home"], ["calendar", "Lịch", "calendar"], ["tasks", "Việc", "list"], ["money", "Thu chi", "wallet"], ["habits", "Thói quen", "leaf"], ["notes", "Ghi chú", "note"], ["memories", "Kỷ niệm", "heart"]];
 const before = new Map();
 let data = null, tab = "today", selDay = null, words = "", prevTab = "today";
 
@@ -435,6 +471,7 @@ function h(tag, props, ...kids) {
   return e;
 }
 const ICONS = {
+  heart: "M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.200 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z",
   home: "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z",
   list: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
   wallet: "M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7V6a2 2 0 0 1 2-2h10v3M16 13.5h.01",
@@ -966,6 +1003,28 @@ function debtPage() {
       shut.length > 0 && card("Đã xong", count(shut.length), shut.flatMap(debtRow)))];
 }
 
+// ---------- Kỷ niệm ----------
+const MEM = { birthday: ["🎂", "Sinh nhật", "#d9588f"], milestone: ["🎓", "Cột mốc", "#7c6fe0"], travel: ["✈️", "Du lịch", "#257de0"], family: ["🏡", "Gia đình", "#d9822b"], friends: ["🥂", "Bạn bè", "#2f9a3f"], other: ["✨", "Khác", "#0c8288"] };
+let memPick = null; // [kind | who | place, giá trị]
+const names = (s) => (s || "").split(/\s*[,;]\s*|\s+và\s+/).map((x) => cap(x.trim())).filter(Boolean);
+const fullDay = (d) => `${dm(d)}/${d.slice(0, 4)}`;
+const memDays = (m) => m.day_end && m.day_end > m.day ? `${m.day.slice(0, 4) === m.day_end.slice(0, 4) ? dm(m.day) : fullDay(m.day)} đến ${fullDay(m.day_end)} · ${Math.round((Date.parse(m.day_end) - Date.parse(m.day)) / 864e5) + 1} ngày` : `${cap(dayName(m.day, true))}/${m.day.slice(0, 4)}`;
+function ago(d) {
+  const [y, m, k] = d.split("-").map(Number), [Y, M, K] = data.today.split("-").map(Number), n = (Y - y) * 12 + M - m - (K < k ? 1 : 0), days = Math.round((Date.parse(data.today) - Date.parse(d)) / 864e5);
+  return days <= 0 ? "hôm nay" : days < 31 ? `${days} ngày trước` : n < 12 ? `${Math.max(n, 1)} tháng trước` : `${Math.floor(n / 12)} năm trước`;
+}
+// Trên điện thoại Ghi chú và Kỷ niệm chung một nút ở thanh dưới.
+const noteTabs = () => data.memories ? h("div", { class: "bar phone" }, segment([["notes", "Ghi chú"], ["memories", "Kỷ niệm"]], tab, (v) => go(v)())) : "";
+function readMemory(m) {
+  const l = data.memories, k = l.findIndex((x) => x.id === m.id), [emo, kind, c] = MEM[m.kind], fact = (t, v) => v && h("div", {}, h("dt", {}, t), h("dd", {}, v));
+  const step = (x, t) => x ? h("button", { class: "link", style: { margin: 0 }, onclick: () => readMemory(x) }, t) : h("span", {});
+  openSheet(kind, h("div", { class: "read-top", style: { "--c": c } }, h("i", { "aria-hidden": "true" }, emo), h("div", {}, h("h2", {}, m.title), h("div", { class: "sub" }, ago(m.day)))),
+    h("dl", { class: "facts" }, fact("Ngày", memDays(m)), fact("Âm lịch", `${lunarShort(m.day)} năm ${lunarYear(lunar(m.day).year)}`), fact("Ở đâu", m.place), fact("Với ai", m.people), fact("Nhắc lại", m.yearly && "hằng năm")),
+    m.story ? h("p", { class: "story" }, m.story) : empty("Chưa có phần kể lại. Bấm Sửa để viết thêm nhé."),
+    h("button", { class: "plain", style: { width: "100%" }, onclick: () => edit("memory", m) }, "Sửa"),
+    h("div", { class: "turns" }, step(l[k + 1], "← Cũ hơn"), step(l[k - 1], "Mới hơn →")));
+}
+
 // ---------- Các trang ----------
 const pages = {
   today() {
@@ -1160,7 +1219,32 @@ const pages = {
     if (!tags.includes(noteTag)) noteTag = null;
     const pills = tags.length > 1 && h("div", { class: "pick", role: "group", "aria-label": "Lọc theo nhãn" },
       [null, ...tags].map((t) => h("button", { "aria-pressed": String(t === noteTag), onclick: () => { noteTag = t; render(); } }, t ? cap(t) : "Tất cả")));
-    return [pageTop("Ghi chú"), ...(pills ? [pills] : []), data.notes.length ? h("div", { class: "notes" }, data.notes.filter((n) => !noteTag || n.tag === noteTag).map(memo)) : h("section", { class: "card" }, empty("Chưa có ghi chú nào. Bấm dấu cộng để viết, hoặc nhắn bot: “Ghi lại ý tưởng…”."))];
+    return [pageTop("Ghi chú"), noteTabs(), ...(pills ? [pills] : []), data.notes.length ? h("div", { class: "notes" }, data.notes.filter((n) => !noteTag || n.tag === noteTag).map(memo)) : h("section", { class: "card" }, empty("Chưa có ghi chú nào. Bấm dấu cộng để viết, hoặc nhắn bot: “Ghi lại ý tưởng…”."))];
+  },
+
+  memories() {
+    const all = data.memories || [], [by, val] = memPick || [];
+    const fits = (m) => !by || (by === "kind" ? m.kind === val : by === "place" ? m.place === val : names(m.people).includes(val));
+    if (memPick && !all.some(fits)) { memPick = null; return pages.memories(); }
+    const head = [pageTop("Kỷ niệm"), noteTabs()];
+    if (!all.length) return [...head, h("section", { class: "card" }, empty("Chưa có kỷ niệm nào. Bấm dấu cộng để ghi lại một ngày đáng nhớ: sinh nhật, tốt nghiệp, một chuyến đi…"))];
+    const set = (b, v) => () => { memPick = by === b && val === v ? null : [b, v]; render(); if ($("mems").getBoundingClientRect().top < 0) $("mems").scrollIntoView(); };
+    const list = all.filter(fits), kinds = Object.keys(MEM).filter((k) => all.some((m) => m.kind === k));
+    const pills = h("div", { class: "pick", role: "group", "aria-label": "Lọc theo loại" }, h("button", { "aria-pressed": String(!memPick), onclick: () => { memPick = null; render(); } }, "Tất cả"),
+      kinds.map((k) => h("button", { "aria-pressed": String(by === "kind" && val === k), onclick: set("kind", k) }, MEM[k][0] + " " + MEM[k][1], h("span", { class: "num" }, String(all.filter((m) => m.kind === k).length)))),
+      by && by !== "kind" && h("button", { "aria-pressed": "true", "aria-label": "Bỏ lọc " + val, onclick: set(by, val) }, (by === "place" ? "📍 " : "👤 ") + val + " ✕"));
+    // Đầu trang: đúng ngày này các năm trước, không có thì mỗi ngày gợi lại một kỷ niệm.
+    const same = all.find((m) => m.day.slice(5) === data.today.slice(5) && m.day < data.today), m = same || all[Math.floor(Date.parse(data.today) / 864e5) % all.length];
+    const recall = h("button", { class: "recall", style: { "--c": MEM[m.kind][2] }, onclick: () => readMemory(m) }, h("small", {}, (same ? "Ngày này năm xưa" : "Nhớ lại") + " · " + ago(m.day)), h("strong", {}, m.title), m.story && h("p", {}, m.story), h("i", { "aria-hidden": "true" }, MEM[m.kind][0]));
+    const years = [...new Set(list.map((x) => x.day.slice(0, 4)))].map((y) => {
+      const l = list.filter((x) => x.day.startsWith(y));
+      return h("section", { class: "year" }, h("h2", {}, y, h("small", {}, `${l.length} kỷ niệm`)), h("div", { class: "line" }, l.map((x) => h("div", { class: "mem", style: { "--c": MEM[x.kind][2] } }, h("i", { "aria-hidden": "true" }, MEM[x.kind][0]),
+        h("button", { class: "card", onclick: () => readMemory(x) }, h("div", { class: "sub" }, memDays(x)), h("div", { class: "name" }, x.title), (x.place || x.people) && h("div", { class: "sub" }, [x.place && "📍 " + x.place, x.people && "👤 " + x.people].filter(Boolean).join("  ·  ")), x.story && h("p", {}, x.story))))));
+    });
+    const top = (l) => [...l.reduce((c, v) => c.set(v, (c.get(v) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const tally = (title, b, l) => l.length > 0 && card(title, null, h("div", { class: "tags" }, l.map(([v, n]) => h("button", { "aria-pressed": String(by === b && val === v), onclick: set(b, v) }, v + (n > 1 ? ` · ${n}` : "")))));
+    return [...head, recall, pills, h("div", { class: "split2 side1", id: "mems" }, h("div", {}, years),
+      h("div", { class: "stack" }, tally("Những người đi cùng", "who", top(all.flatMap((x) => names(x.people)))), tally("Những nơi đã qua", "place", top(all.map((x) => x.place).filter(Boolean)))))];
   },
 
   search() {
@@ -1370,6 +1454,36 @@ const forms = {
       del: "item",
     };
   },
+  memory(m) {
+    let kind = m?.kind || "birthday";
+    const way = h("div", { class: "pick", role: "group", "aria-label": "Loại kỷ niệm" }), title = h("input", { maxlength: 150, value: m?.title || "", autocomplete: "off" });
+    const date = dateInput(m?.day || data.today, data.today), end = dateInput(m?.day_end || "", data.today), back = field("Ngày về", end), days = h("div", {}, field("Ngày", date), back);
+    const place = h("input", { maxlength: 150, value: m?.place || "", placeholder: "Đà Lạt", autocomplete: "off" }), people = h("input", { maxlength: 300, value: m?.people || "", placeholder: "Ba, Mẹ, An", autocomplete: "off" });
+    const story = h("textarea", { rows: 7, maxlength: 5000, placeholder: "Hôm đó có gì vui, bạn nhớ nhất điều gì?" }, m?.story || ""), yearly = h("input", { type: "checkbox", checked: m?.yearly });
+    const hint = { birthday: "Sinh nhật tuổi 30", milestone: "Tốt nghiệp đại học", travel: "Đi Đà Lạt ba ngày", family: "Cả nhà chụp hình Tết", friends: "Họp lớp cấp ba", other: "Một ngày đáng nhớ" };
+    const draw = () => {
+      way.replaceChildren(...Object.entries(MEM).map(([k, [e, t]]) => h("button", { type: "button", "aria-pressed": String(k === kind), onclick: () => { kind = k; draw(); } }, e + " " + t)));
+      title.placeholder = hint[kind];
+      back.style.display = kind === "travel" ? "" : "none";
+      days.className = kind === "travel" ? "two" : "";
+    };
+    draw();
+    return {
+      body: [way, field("Tên kỷ niệm", title), days, h("div", { class: "two" }, field("Ở đâu", place), field("Với ai", people)), field("Kể lại", story), h("label", { class: "check" }, yearly, "Nhắc lại ngày này hằng năm"), h("span", { class: "hint" }, "Bật thì mỗi năm bot nhắc trong bản tin sáng ngày đó.")],
+      save() {
+        if (!title.value.trim()) bad("Bạn chưa đặt tên cho kỷ niệm.");
+        date.check?.();
+        if (!date.value) bad("Bạn chưa chọn ngày.");
+        if (date.value > data.today) bad("Ngày này chưa tới. Việc sắp tới thì ghi ở Việc, lịch nhé.");
+        const trip = kind === "travel";
+        if (!m) memPick = null; // đang lọc thì bỏ lọc, để thấy ngay kỷ niệm vừa thêm
+        if (trip) end.check?.();
+        if (trip && end.value && end.value < date.value) bad("Ngày về phải sau ngày đi.");
+        return { act: "memory_save", value: { kind, title: title.value.trim(), day: date.value, day_end: trip && end.value > date.value ? end.value : null, place: place.value.trim(), people: people.value.trim(), story: story.value.trim(), yearly: yearly.checked } };
+      },
+      del: "memory",
+    };
+  },
   habit(s) {
     const num = (value, placeholder) => h("input", { type: "number", min: 0, step: "any", inputmode: "decimal", value, placeholder });
     const name = h("input", { maxlength: 100, value: s?.name || "", placeholder: "Đọc sách" });
@@ -1447,8 +1561,9 @@ const forms = {
     };
   },
 };
-const NAMES = { item: "Việc, lịch", tx: "Thu chi", debt: "Vay nợ", note: "Ghi chú", habit: "Thói quen" };
+const NAMES = { item: "Việc, lịch", tx: "Thu chi", debt: "Vay nợ", note: "Ghi chú", habit: "Thói quen", memory: "Kỷ niệm" };
 const REMOVE = {
+  memory: ["Xóa", "memory_delete", "memory_restore", "Đã xóa kỷ niệm."],
   debt: ["Xóa", "debt_delete", "debt_restore", "Đã xóa khoản nợ."],
   item: ["Xóa", "item_delete", "item_restore", "Đã xóa."], tx: ["Xóa", "tx_delete", "tx_restore", "Đã xóa khoản này."],
   habit: ["Ngừng", "habit_save", "habit_save", "Đã ngừng theo dõi, lịch sử vẫn còn."],
@@ -1485,7 +1600,7 @@ function edit(type, row, day) {
     },
   }, label), ok));
   $("sheet").replaceChildren(sheetTop(row ? "Sửa " + NAMES[type].toLowerCase() : "Thêm mới"),
-    ...(row ? [] : [h("div", { class: "pick" }, Object.entries(NAMES).map(([k, t]) => h("button", { type: "button", "aria-pressed": String(k === type), onclick: () => edit(k) }, t)))]), form);
+    ...(row ? [] : [h("div", { class: "pick" }, Object.entries(NAMES).filter(([k]) => k !== "memory" || data.memories).map(([k, t]) => h("button", { type: "button", "aria-pressed": String(k === type), onclick: () => edit(k) }, t)))]), form);
   if (!$("sheet").open) $("sheet").showModal();
   $("sheet").scrollTop = 0;
   if (!row) form.querySelector("textarea, input")?.focus();
@@ -1637,15 +1752,19 @@ function account() {
 }
 
 $("add").append(icon("plus"), h("span", {}, "Thêm mới"));
-$("add").addEventListener("click", () => edit({ money: moneyTab === "debts" ? "debt" : "tx", habits: "habit", notes: "note" }[tab] || "item", null, tab === "calendar" && cal.day >= data.today ? cal.day : ""));
+$("add").addEventListener("click", () => edit({ money: moneyTab === "debts" ? "debt" : "tx", habits: "habit", notes: "note", memories: "memory" }[tab] || "item", null, tab === "calendar" && cal.day >= data.today ? cal.day : ""));
 $("sheet").addEventListener("click", (ev) => { // chạm ra ngoài để đóng
   const r = $("sheet").getBoundingClientRect();
   if (ev.target === $("sheet") && ev.detail && (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < r.left || ev.clientX > r.right)) $("sheet").close();
 });
 
+const narrow = matchMedia("(max-width: 899px)");
+narrow.addEventListener("change", () => { if (data && !$("nav").hidden) render(); });
 function render(enter) {
   $("nav").hidden = $("add").hidden = false;
-  $("nav").lastElementChild.replaceChildren(...TABS.map(([id, name, ic]) => h("button", { "aria-current": tab === id && "page", onclick: go(id) }, icon(ic), name)));
+  // Điện thoại chỉ đủ chỗ cho 6 nút, nên Kỷ niệm nằm chung trong Ghi chú.
+  const shown = TABS.filter(([id]) => id !== "memories" || (data.memories && !narrow.matches)), cur = tab === "memories" && narrow.matches ? "notes" : tab;
+  $("nav").lastElementChild.replaceChildren(...shown.map(([id, name, ic]) => h("button", { "aria-current": cur === id && "page", onclick: go(id) }, icon(ic), name)));
   if (tab === "search" && $("found") && !enter) return find(); // giữ nguyên ô đang gõ
   $("main").classList.toggle("enter", !!enter);
   $("main").replaceChildren(...(demo ? [h("p", { class: "sample" }, "Dữ liệu mẫu để xem thử giao diện")] : []), ...pages[tab]());
@@ -1663,7 +1782,17 @@ function demoData(action, x) {
   if (!sample) {
     const it = (id, kind, content, at, more) => ({ id, kind, content, at, tag: null, status: "open", priority: "normal", repeat: "none", ...more });
     const wk = (s) => [...s].map((c, n) => ({ d: shift(n - 6), state: { d: "done", m: "miss", t: "todo", o: "off" }[c] }));
+    const year = Number(today.slice(0, 4)), me = (id, kind, title, day, place, people, story, more) => ({ id, kind, title, day, day_end: null, place, people, story, yearly: false, ...more });
     sample = {
+      memories: [
+        me(1, "birthday", "Sinh nhật ở quán lẩu đầu hẻm", `${year}-09-14`, "Cần Thơ", "Ba, Mẹ, An", "Trời mưa lớn nên cả nhà tới trễ gần một tiếng. An giấu bánh kem dưới gầm bàn, lúc lấy ra thì lệch mất một góc.\n\nMẹ nói năm nào cũng mong mưa như vậy để cả nhà ngồi lâu hơn.", { yearly: true }),
+        me(2, "travel", "Đà Lạt ba ngày hai đêm", `${year}-04-18`, "Đà Lạt", "An, Bình", "Dậy từ bốn giờ sáng đi săn mây mà không thấy đám mây nào. Bù lại được tô bánh căn nóng ngon nhất từ trước tới giờ.", { day_end: `${year}-04-20` }),
+        me(3, "family", "Cả nhà gói bánh tét", `${year}-02-14`, "Nhà ngoại", "Mẹ, Dì Ba", "Lần đầu tự buộc được một đòn bánh không bị bung."),
+        me(4, "friends", "Họp lớp sau mười năm", `${year - 1}-12-26`, "Cần Thơ", "Bình, Chi", "Có đứa đã hai con, có đứa vẫn đi trễ y như hồi đi học."),
+        me(5, "travel", "Lần đầu thấy biển Phú Quốc", `${year - 1}-07-05`, "Phú Quốc", "Ba, Mẹ", "Ba đứng nhìn biển rất lâu rồi nói: nước trong thiệt.", { day_end: `${year - 1}-07-09` }),
+        me(6, "milestone", "Lớp dạy đầu tiên", `${year - 3}-03-11`, "Cần Thơ", "", "Bốn học viên, một cái bảng mượn. Run tới mức viết sai một chữ ngay dòng đầu."),
+        me(7, "milestone", "Tốt nghiệp đại học", `${year - 5}-06-20`, "Cần Thơ", "Ba, Mẹ, Bình", "Mẹ ủi áo từ tối hôm trước. Chụp xong tấm hình chung thì trời đổ mưa, ai cũng chạy mà ai cũng cười."),
+      ],
       custom: [{ id: 1, name: "thú cưng", icon: "🐶" }],
       budgets: [{ category: "ăn uống", amount: 2000000 }, { category: "mua sắm", amount: 400000 }, { category: "đi lại", amount: 500000 }],
       debts: [
@@ -1735,6 +1864,8 @@ function demoData(action, x) {
     if (x.id) Object.assign(f(sample.items), w);
     else sample.items.push({ id: ++demoId, status: "open", priority: "normal", repeat: "none", at: null, created_at: new Date().toISOString(), ...w });
   }
+  if (action === "memory_save") { if (x.id) Object.assign(f(sample.memories), v); else sample.memories.push({ id: ++demoId, ...v }); }
+  if (action === "memory_delete" || action === "memory_restore") f(sample.memories).off = action === "memory_delete";
   if (action === "item_delete") { const i = f(sample.items); i.old = i.status; i.status = "deleted"; }
   if (action === "item_restore") { const i = f(sample.items); i.status = i.old; }
   if (action === "habit_save") {
@@ -1823,7 +1954,7 @@ function demoData(action, x) {
   const by = (k) => [...new Set(out.map((e) => e[k]))].map((v) => ({ v, l: out.filter((e) => e[k] === v) }));
   const prev = new Map();
   for (const e of months[last]) if (!e.off && e.direction === "out" && Number(e.day.slice(8)) <= upto) prev.set(e.category, (prev.get(e.category) || 0) + Math.round(e.amount * (e.category === "mua sắm" ? .5 : 1.2)));
-  return { answer, today, custom: [...sample.custom], budgets: sample.budgets.map((b) => ({ ...b })),
+  return { answer, today, memories: sample.memories.filter((m) => !m.off).sort((a, b) => a.day < b.day ? 1 : -1).map((m) => ({ ...m })), custom: [...sample.custom], budgets: sample.budgets.map((b) => ({ ...b })),
     debts: sample.debts.filter((d) => !d.off).map(owed),
     items: live.filter((i) => i.kind !== "note").sort((a, b) => new Date(a.at || "9999") - new Date(b.at || "9999")),
     notes: live.filter((i) => i.kind === "note").sort((a, b) => (b.priority === "high") - (a.priority === "high") || new Date(b.created_at) - new Date(a.created_at)),
