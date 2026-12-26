@@ -167,7 +167,6 @@ h2 { font-size: 16px; font-weight: 600; margin: 0; }
 .turns { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
 @media (max-width: 520px) { .recall { padding: 18px 88px 18px 18px; } .recall > i { font-size: 54px; right: 16px; } .recall strong { font-size: 21px; } }
 @media (min-width: 900px) {
-  main .bar.phone { display: none; }
   .year { grid-template-columns: 104px minmax(0, 1fr); margin-bottom: 26px; }
   .year > h2 { position: sticky; top: 24px; align-self: start; margin: 8px 0 0; }
   .year > h2 small { display: block; margin: 2px 0 0; }
@@ -371,7 +370,12 @@ main.busy .tick { opacity: .55; }
 @media (max-width: 480px) {
   nav div { gap: 2px; }
   nav button { padding: 8px 0 7px; font-size: 10.5px; letter-spacing: -.01em; white-space: nowrap; }
+  /* Bảy nút: nới thanh ra sát mép và thu chữ một chút cho khỏi chạm nhau. */
+  nav:has(button:nth-child(7)) { left: 8px; right: 8px; padding: 5px 4px; }
+  nav:has(button:nth-child(7)) div { gap: 0; }
+  nav:has(button:nth-child(7)) button { flex: 1 1 0; min-width: 0; font-size: 10px; letter-spacing: -.03em; }
 }
+@media (max-width: 345px) { nav:has(button:nth-child(7)) button { font-size: 9px; } }
 .heat text { font-size: 9px; fill: var(--ink2); font-family: inherit; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 .pair span { color: var(--ink2); font-size: 13px; }
@@ -1013,8 +1017,6 @@ function ago(d) {
   const [y, m, k] = d.split("-").map(Number), [Y, M, K] = data.today.split("-").map(Number), n = (Y - y) * 12 + M - m - (K < k ? 1 : 0), days = Math.round((Date.parse(data.today) - Date.parse(d)) / 864e5);
   return days <= 0 ? "hôm nay" : days < 31 ? `${days} ngày trước` : n < 12 ? `${Math.max(n, 1)} tháng trước` : `${Math.floor(n / 12)} năm trước`;
 }
-// Trên điện thoại Ghi chú và Kỷ niệm chung một nút ở thanh dưới.
-const noteTabs = () => data.memories ? h("div", { class: "bar phone" }, segment([["notes", "Ghi chú"], ["memories", "Kỷ niệm"]], tab, (v) => go(v)())) : "";
 function readMemory(m) {
   const l = data.memories, k = l.findIndex((x) => x.id === m.id), [emo, kind, c] = MEM[m.kind], fact = (t, v) => v && h("div", {}, h("dt", {}, t), h("dd", {}, v));
   const step = (x, t) => x ? h("button", { class: "link", style: { margin: 0 }, onclick: () => readMemory(x) }, t) : h("span", {});
@@ -1219,14 +1221,14 @@ const pages = {
     if (!tags.includes(noteTag)) noteTag = null;
     const pills = tags.length > 1 && h("div", { class: "pick", role: "group", "aria-label": "Lọc theo nhãn" },
       [null, ...tags].map((t) => h("button", { "aria-pressed": String(t === noteTag), onclick: () => { noteTag = t; render(); } }, t ? cap(t) : "Tất cả")));
-    return [pageTop("Ghi chú"), noteTabs(), ...(pills ? [pills] : []), data.notes.length ? h("div", { class: "notes" }, data.notes.filter((n) => !noteTag || n.tag === noteTag).map(memo)) : h("section", { class: "card" }, empty("Chưa có ghi chú nào. Bấm dấu cộng để viết, hoặc nhắn bot: “Ghi lại ý tưởng…”."))];
+    return [pageTop("Ghi chú"), ...(pills ? [pills] : []), data.notes.length ? h("div", { class: "notes" }, data.notes.filter((n) => !noteTag || n.tag === noteTag).map(memo)) : h("section", { class: "card" }, empty("Chưa có ghi chú nào. Bấm dấu cộng để viết, hoặc nhắn bot: “Ghi lại ý tưởng…”."))];
   },
 
   memories() {
     const all = data.memories || [], [by, val] = memPick || [];
     const fits = (m) => !by || (by === "kind" ? m.kind === val : by === "place" ? m.place === val : names(m.people).includes(val));
     if (memPick && !all.some(fits)) { memPick = null; return pages.memories(); }
-    const head = [pageTop("Kỷ niệm"), noteTabs()];
+    const head = [pageTop("Kỷ niệm")];
     if (!all.length) return [...head, h("section", { class: "card" }, empty("Chưa có kỷ niệm nào. Bấm dấu cộng để ghi lại một ngày đáng nhớ: sinh nhật, tốt nghiệp, một chuyến đi…"))];
     const set = (b, v) => () => { memPick = by === b && val === v ? null : [b, v]; render(); if ($("mems").getBoundingClientRect().top < 0) $("mems").scrollIntoView(); };
     const list = all.filter(fits), kinds = Object.keys(MEM).filter((k) => all.some((m) => m.kind === k));
@@ -1758,13 +1760,10 @@ $("sheet").addEventListener("click", (ev) => { // chạm ra ngoài để đóng
   if (ev.target === $("sheet") && ev.detail && (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < r.left || ev.clientX > r.right)) $("sheet").close();
 });
 
-const narrow = matchMedia("(max-width: 899px)");
-narrow.addEventListener("change", () => { if (data && !$("nav").hidden) render(); });
 function render(enter) {
   $("nav").hidden = $("add").hidden = false;
-  // Điện thoại chỉ đủ chỗ cho 6 nút, nên Kỷ niệm nằm chung trong Ghi chú.
-  const shown = TABS.filter(([id]) => id !== "memories" || (data.memories && !narrow.matches)), cur = tab === "memories" && narrow.matches ? "notes" : tab;
-  $("nav").lastElementChild.replaceChildren(...shown.map(([id, name, ic]) => h("button", { "aria-current": cur === id && "page", onclick: go(id) }, icon(ic), name)));
+  const shown = TABS.filter(([id]) => id !== "memories" || data.memories);
+  $("nav").lastElementChild.replaceChildren(...shown.map(([id, name, ic]) => h("button", { "aria-current": tab === id && "page", onclick: go(id) }, icon(ic), name)));
   if (tab === "search" && $("found") && !enter) return find(); // giữ nguyên ô đang gõ
   $("main").classList.toggle("enter", !!enter);
   $("main").replaceChildren(...(demo ? [h("p", { class: "sample" }, "Dữ liệu mẫu để xem thử giao diện")] : []), ...pages[tab]());
